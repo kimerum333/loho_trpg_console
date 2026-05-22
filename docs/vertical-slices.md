@@ -50,9 +50,8 @@ Demo:
 
 Current progress:
 
-- Member entity and player registration API are implemented as the first part of
-  this slice.
-- Password credentials and JWT authentication are still deferred.
+- Member entity, password credentials, JWT access token, refresh token rotation,
+  logout, and current-user API are implemented.
 
 ## Slice 2: Character Registration And Approval
 

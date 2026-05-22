@@ -1,10 +1,10 @@
-package com.lohocms.member.presentation;
+package com.lohocms.auth.presentation;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public record CreateMemberRequest(
+public record RegisterRequest(
         @NotBlank
         @Email
         @Size(max = 255)
@@ -12,7 +12,11 @@ public record CreateMemberRequest(
 
         @NotBlank
         @Size(max = 50)
-        String displayName
+        String displayName,
+
+        @NotBlank
+        @Size(min = 8, max = 72)
+        String password
 ) {
 }
 

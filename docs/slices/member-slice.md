@@ -10,7 +10,6 @@ Implemented:
 - Member persistence model.
 - Member role and status.
 - Default character slot limit.
-- Player registration API.
 - Member lookup API.
 - Duplicate email handling.
 - Flyway migration for `members`.
@@ -18,8 +17,6 @@ Implemented:
 
 Deferred:
 
-- Password credentials.
-- JWT login and refresh token rotation.
 - Admin-only member search and status management.
 - Character slot expansion workflow.
 - Audit logging for administrative changes.
@@ -45,27 +42,19 @@ Initial defaults:
 
 ## API
 
-### Register Player
-
-```http
-POST /api/members
-Content-Type: application/json
-
-{
-  "email": "player@example.com",
-  "displayName": "Player One"
-}
-```
-
 ### Get Member
 
 ```http
 GET /api/members/{memberId}
+Authorization: Bearer ...
 ```
 
 ## Notes
 
-These endpoints are temporarily public because the authentication slice has not
-been implemented yet. The next auth slice should keep registration public while
-protecting member lookup and administrative operations.
+Member creation now happens through the authentication slice:
 
+```http
+POST /api/auth/register
+```
+
+Member lookup is protected by JWT authentication.

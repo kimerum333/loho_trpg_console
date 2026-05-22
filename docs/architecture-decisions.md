@@ -58,6 +58,7 @@ Decision:
 
 - The main web application will use JWT-based authentication.
 - Access tokens will be short-lived.
+- Access tokens will be signed with an asymmetric RSA key pair using RS256.
 - Refresh tokens will be stored server-side, rotated on use, and revocable.
 - Logout, forced logout, account suspension, and suspicious token reuse should
   invalidate the relevant refresh token family.
@@ -75,6 +76,8 @@ Reason:
 Implementation Notes:
 
 - Prefer short-lived access tokens, for example 10 to 30 minutes.
+- Keep the access token private key out of the repository.
+- Use the public key for JWT validation.
 - Store refresh tokens in an `HttpOnly`, `Secure`, `SameSite` cookie where
   practical.
 - Store only a hash of each refresh token in the database.

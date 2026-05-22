@@ -16,6 +16,7 @@ See:
 - [Domain Map](docs/domain-map.md)
 - [Vertical Slice Plan](docs/vertical-slices.md)
 - [Member Slice](docs/slices/member-slice.md)
+- [Auth Slice](docs/slices/auth-slice.md)
 - [Architecture Decisions](docs/architecture-decisions.md)
 - [Project Structure](docs/project-structure.md)
 - [Environment Strategy](docs/environment-strategy.md)
@@ -43,7 +44,14 @@ plain unit tests should avoid database access.
 
 ## Implemented API
 
-Current unauthenticated bootstrap endpoints:
+Current public auth endpoints:
 
-- `POST /api/members`
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/refresh`
+- `POST /api/auth/logout`
+
+Current authenticated endpoints:
+
+- `GET /api/auth/me`
 - `GET /api/members/{memberId}`

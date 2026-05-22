@@ -1,6 +1,8 @@
 spring:
   application:
     name: loho-cms-backend
+  jpa:
+    open-in-view: false
 
 server:
   port: 8080
@@ -11,3 +13,11 @@ management:
       exposure:
         include: health
 
+loho:
+  auth:
+    access-token-private-key: ${JWT_ACCESS_TOKEN_PRIVATE_KEY:}
+    access-token-public-key: ${JWT_ACCESS_TOKEN_PUBLIC_KEY:}
+    access-token-ttl: PT15M
+    refresh-token-ttl: P14D
+    refresh-token-cookie-name: loho_refresh_token
+    refresh-token-cookie-secure: ${REFRESH_TOKEN_COOKIE_SECURE:false}
