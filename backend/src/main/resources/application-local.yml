@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/loho_cms}
+    username: ${SPRING_DATASOURCE_USERNAME:loho}
+    password: ${SPRING_DATASOURCE_PASSWORD:loho_local_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true

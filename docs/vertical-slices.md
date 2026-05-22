@@ -1,0 +1,176 @@
+# Vertical Slice Plan
+
+The project should grow by small, demonstrable vertical slices. Each slice
+should include backend API, persistence, authorization, frontend screen, tests,
+and basic deployment compatibility where practical.
+
+## Slice 0: Project Foundation
+
+Goal: Create a runnable full-stack application skeleton.
+
+Scope:
+
+- Spring Boot backend project.
+- React TypeScript frontend project.
+- Docker Compose with PostgreSQL.
+- Basic health check endpoint.
+- Basic CI-friendly test setup.
+- Local development instructions.
+
+Demo:
+
+- Run backend and frontend locally.
+- Frontend can call backend health endpoint.
+
+## Slice 1: Identity And Login
+
+Goal: Users can sign in and see role-aware navigation.
+
+Scope:
+
+- User entity.
+- Member role and status.
+- Default character slot policy.
+- Role model.
+- Login API.
+- Spring Security configuration.
+- JWT access token.
+- Refresh token storage and rotation.
+- Token revocation for logout and forced logout.
+- React login page.
+- Current user endpoint.
+- Seed admin account for local development.
+
+Demo:
+
+- Admin logs in.
+- Player logs in.
+- UI changes according to role.
+- Logout invalidates refresh token and prevents issuing new access tokens.
+
+Current progress:
+
+- Member entity and player registration API are implemented as the first part of
+  this slice.
+- Password credentials and JWT authentication are still deferred.
+
+## Slice 2: Character Registration And Approval
+
+Goal: Players can register character drafts and staff can approve them.
+
+Scope:
+
+- Character basic profile.
+- Character draft/submitted/approved/rejected states.
+- Submit approval request.
+- Admin/GM review screen.
+- Audit log for approval decisions.
+
+Demo:
+
+- Player submits character.
+- GM approves.
+- Approved character appears in player's character list.
+
+## Slice 3: Session Calendar And Applications
+
+Goal: GMs can schedule sessions and players can apply.
+
+Scope:
+
+- Session create/edit.
+- Calendar-style session list.
+- Participant application workflow.
+- Application approval/rejection.
+- Basic schedule change notification event.
+
+Demo:
+
+- GM schedules a session.
+- Player applies with approved character.
+- GM accepts application.
+
+## Slice 4: Session Result And Rewards
+
+Goal: GMs can record what happened and assign rewards.
+
+Scope:
+
+- Session completion.
+- Participants locked at completion time.
+- Reward records.
+- Character reward history.
+- Audit log for reward changes.
+
+Demo:
+
+- GM completes session.
+- Player sees reward history.
+
+## Slice 5: Item Master
+
+Goal: Admins can maintain reusable item data.
+
+Scope:
+
+- Item master CRUD.
+- Item categories.
+- Search and filters.
+- Import/export decision if needed.
+
+Demo:
+
+- Admin creates item master entries.
+- GM searches item master when entering session results.
+
+## Slice 6: Named Item Auction
+
+Goal: Named item drops can be auctioned and settled.
+
+Scope:
+
+- Auction listing.
+- Bid workflow.
+- Auction status transitions.
+- Settlement result.
+- Notification event hooks.
+
+Demo:
+
+- GM lists a named item.
+- Players bid.
+- Admin closes auction and settlement is recorded.
+
+## Slice 7: Requests And Complaints
+
+Goal: Players can submit administrative requests.
+
+Scope:
+
+- Request categories.
+- Ticket creation.
+- Staff comments.
+- Status transitions.
+- Decision records.
+
+Demo:
+
+- Player submits request.
+- Admin resolves it.
+- Player sees decision.
+
+## Slice 8: Email Notification
+
+Goal: Important workflow updates can notify users by email.
+
+Scope:
+
+- Notification event table.
+- Email sender abstraction.
+- SMTP configuration.
+- Email templates.
+- Retry/error handling baseline.
+
+Demo:
+
+- Character approval or session application update sends email in local/dev mode.

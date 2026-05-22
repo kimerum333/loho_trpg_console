@@ -1,0 +1,297 @@
+# Domain Map
+
+This document tracks the main domain areas and their relationships.
+
+## Core Domains
+
+### Identity And Access
+
+- User account
+- Role
+- Permission
+- Login credential
+- Activity status
+- Audit log
+
+Initial roles:
+
+- `ADMIN`
+- `GM`
+- `PLAYER`
+
+Notes:
+
+- Member management owns account, login identity, roles, profile, and activity
+  status.
+- Character slot count belongs to the member/account side because it limits how
+  many characters a user may own.
+- GM-specific records should not be forced into the member table just because a
+  GM is also a member.
+
+### Character Management
+
+The character domain should eventually manage the full character sheet.
+Implementation should start with a stable identity and approval workflow, then
+expand into sheet details.
+
+Entities:
+
+- Character
+- Character profile
+- Character sheet revision
+- Character approval request
+- Character equipment
+- Character inventory
+- Character skill
+- Character currency or assets
+
+Important workflows:
+
+- Player creates a character draft.
+- Player submits the character for approval.
+- GM or admin approves, rejects, or requests changes.
+- Approved character can be used for session applications.
+- Significant character sheet changes are revisioned.
+
+Notes:
+
+- One member can own multiple characters.
+- The default character slot count is 4.
+- Additional character slots can be opened through administrative action or a
+  future purchase/reward policy.
+- Character creation will depend heavily on master data from class, subclass,
+  skill, and item domains. The frontend can compose the character-making flow by
+  calling filtered backend APIs.
+- Character management owns character identity, lifecycle, ownership, approval,
+  and sheet-level state.
+
+### Item Master
+
+Item master data represents source item definitions, not a specific character's
+owned item instance.
+
+Entities:
+
+- Item master
+- Item category
+- Item tag
+- Item property
+- Named item template or special item definition
+
+Examples:
+
+- Longsword, attack power 10, price 100g.
+- Named item with tags such as extra attack count, damage enhancement, or
+  movement enhancement.
+
+Important workflows:
+
+- Admin creates and updates item master records.
+- Newly released items can be inserted frequently.
+- Admin attaches multiple searchable/filterable tags to special items.
+- GM or character inventory workflows reference item master records when
+  creating actual item instances.
+
+Notes:
+
+- Tags should be flexible master data, not hard-coded enum values.
+- A character-owned item should reference item master data but may carry
+  instance-specific fields later.
+
+### Session Management
+
+Entities:
+
+- Session
+- Session schedule
+- Session participant application
+- Session participant
+- Session result
+- Session reward
+
+Important workflows:
+
+- GM creates a session.
+- Players apply with approved characters.
+- GM accepts or rejects applications.
+- Session is completed or cancelled.
+- GM records results and rewards.
+
+### CMS Documents And Notices
+
+Entities:
+
+- Notice
+- Rule document
+- Static page
+- Attachment
+
+Important workflows:
+
+- Admin or GM creates a notice.
+- Notice can target all users or specific roles.
+- Rule documents can be edited and versioned.
+
+### Skill Master
+
+Skill master data is similar to item master data, but it is used by character
+creation and character sheet configuration.
+
+Entities:
+
+- Skill master
+- Skill category
+- Skill tag
+- Skill prerequisite
+- Class
+- Subclass
+
+Important workflows:
+
+- Admin maintains class, subclass, and skill master data.
+- Character creation queries available skills by class, subclass, level, and
+  prerequisites.
+- Skills can be searched or filtered by tags.
+
+Notes:
+
+- Skill tags should be flexible master data.
+- Character-selected skills should be modeled separately from skill master data.
+
+### GM Currency
+
+GM currency tracks resources earned and spent by users in their GM capacity.
+It is intentionally separated from member management.
+
+Entities:
+
+- GM wallet
+- GM currency transaction
+
+Important workflows:
+
+- A member receives a GM wallet only when they gain or spend GM currency.
+- GM currency changes are recorded as transactions.
+- Admin can adjust GM currency with an audited reason.
+
+Notes:
+
+- Separating this avoids nullable GM-only columns on every member row.
+- The relationship between member and GM wallet is one-to-zero-or-one.
+
+### Character Inventory
+
+Character inventory owns actual item instances possessed by characters.
+
+Entities:
+
+- Character item
+- Inventory location
+- Equipment slot
+- Item movement history
+
+Important workflows:
+
+- Character receives an item from session reward, trade, auction settlement, or
+  admin adjustment.
+- Character changes an item's location or equipped state.
+- Character item can move between bag, warehouse, left hand, right hand, or
+  other equipment/storage states.
+
+Notes:
+
+- Inventory state belongs here, not in item master.
+- A character item references an item master record.
+- The domain should protect invalid equipment states, such as equipping the
+  same item to incompatible slots.
+
+### Character Trade
+
+Trading is separate from inventory even though it changes inventory state.
+
+Entities:
+
+- Trade
+- Trade participant
+- Trade offered item
+- Trade offered currency
+- Trade decision
+
+Important workflows:
+
+- Character proposes a trade to another character.
+- Both sides confirm or cancel.
+- On settlement, inventory ownership changes atomically.
+- Trade result is recorded for audit/history.
+
+Notes:
+
+- The trading domain coordinates inventory changes rather than storing all
+  inventory state itself.
+
+### Auction House
+
+Auction house handles named item auctions and related bidding.
+
+Entities:
+
+- Auction
+- Auction lot
+- Auction bid
+- Auction settlement
+
+Important workflows:
+
+- GM or admin lists a named item.
+- Characters place bids.
+- Auction closes.
+- Winning character receives the item through inventory settlement.
+
+Notes:
+
+- The bidding subject is a character, not just a member.
+- Auction should integrate with notification and inventory after the core
+  workflow is stable.
+
+### Requests And Complaints
+
+Entities:
+
+- Request ticket
+- Request category
+- Request comment
+- Request decision
+
+Important workflows:
+
+- Player submits a request.
+- Admin or GM triages it.
+- Responsible staff comments, approves, rejects, or resolves it.
+- Status changes are auditable.
+
+### Notification
+
+Channels:
+
+- Email
+- In-app notification
+
+Events:
+
+- Character approval status changed.
+- Session application status changed.
+- Session schedule changed.
+- Auction status changed.
+- Request ticket updated.
+- Notice published.
+
+## Cross-Cutting Concerns
+
+- Authorization
+- Audit logging
+- Validation
+- Search and filtering
+- Pagination
+- File attachments
+- Email templates
+- Time zone handling

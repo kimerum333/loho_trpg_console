@@ -1,0 +1,33 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Java / Gradle
+.gradle/
+build/
+out/
+target/
+*.class
+
+# Node
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Logs
+*.log
+logs/
+
+# Docker / local data
+.docker/
+docker-data/
+
