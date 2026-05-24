@@ -59,6 +59,10 @@ Goal: Players can register character drafts and staff can approve them.
 
 Scope:
 
+- Race master data.
+- Character class master data and archetypes.
+- Subclass master data.
+- Creed tag and creed master data.
 - Character basic profile.
 - Character draft/submitted/approved/rejected states.
 - Submit approval request.
@@ -67,9 +71,17 @@ Scope:
 
 Demo:
 
+- Player sees race and class options.
 - Player submits character.
 - GM approves.
 - Approved character appears in player's character list.
+
+Current progress:
+
+- Race and character class master data are implemented.
+- Subclass master data is implemented.
+- Creed tag and creed master data are implemented.
+- Character profile lifecycle is still deferred.
 
 ## Slice 3: Session Calendar And Applications
 

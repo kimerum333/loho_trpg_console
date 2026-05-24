@@ -17,6 +17,7 @@ See:
 - [Vertical Slice Plan](docs/vertical-slices.md)
 - [Member Slice](docs/slices/member-slice.md)
 - [Auth Slice](docs/slices/auth-slice.md)
+- [Character Master Slice](docs/slices/character-master-slice.md)
 - [Architecture Decisions](docs/architecture-decisions.md)
 - [Project Structure](docs/project-structure.md)
 - [Environment Strategy](docs/environment-strategy.md)
@@ -55,3 +56,9 @@ Current authenticated endpoints:
 
 - `GET /api/auth/me`
 - `GET /api/members/{memberId}`
+- `GET /api/character-masters/races`
+- `GET /api/character-masters/classes`
+- `GET /api/character-masters/class-groups`
+- `GET /api/character-masters/subclasses`
+- `GET /api/character-masters/creed-tags`
+- `GET /api/character-masters/creeds`

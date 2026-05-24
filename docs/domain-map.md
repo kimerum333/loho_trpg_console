@@ -38,6 +38,12 @@ Entities:
 
 - Character
 - Character profile
+- Race
+- Character class
+- Class archetype
+- Subclass
+- Creed tag
+- Creed
 - Character sheet revision
 - Character approval request
 - Character equipment
@@ -64,6 +70,12 @@ Notes:
   calling filtered backend APIs.
 - Character management owns character identity, lifecycle, ownership, approval,
   and sheet-level state.
+- Race belongs to the character profile stage because it affects identity,
+  appearance, and portrait selection.
+- Character classes are grouped under fixed archetypes: warrior, healer, weapon
+  attacker, and magic attacker.
+- Creed tags categorize creeds. Creeds are selected during character profile
+  creation and represent RP constraints or principles.
 
 ### Item Master
 
