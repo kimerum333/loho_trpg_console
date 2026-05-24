@@ -13,6 +13,7 @@ Thumbs.db
 # Java / Gradle
 .gradle/
 build/
+bin/
 out/
 target/
 *.class
@@ -30,4 +31,3 @@ logs/
 # Docker / local data
 .docker/
 docker-data/
-

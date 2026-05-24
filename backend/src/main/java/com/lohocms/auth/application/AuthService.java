@@ -62,7 +62,7 @@ public class AuthService {
         return issueSession(member);
     }
 
-    @Transactional(noRollbackFor = UnauthorizedException.class)
+    @Transactional
     public AuthSession refresh(String plainRefreshToken) {
         IssuedRefreshToken refreshToken = refreshTokenService.rotate(plainRefreshToken);
         return issueSession(refreshToken);

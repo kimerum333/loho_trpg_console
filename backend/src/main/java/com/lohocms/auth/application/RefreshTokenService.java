@@ -23,11 +23,17 @@ import com.lohocms.member.domain.Member;
 public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
+    private final RefreshTokenRevocationService refreshTokenRevocationService;
     private final AuthProperties authProperties;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository, AuthProperties authProperties) {
+    public RefreshTokenService(
+            RefreshTokenRepository refreshTokenRepository,
+            RefreshTokenRevocationService refreshTokenRevocationService,
+            AuthProperties authProperties
+    ) {
         this.refreshTokenRepository = refreshTokenRepository;
+        this.refreshTokenRevocationService = refreshTokenRevocationService;
         this.authProperties = authProperties;
     }
 
@@ -36,13 +42,13 @@ public class RefreshTokenService {
         return issue(member, UUID.randomUUID());
     }
 
-    @Transactional(noRollbackFor = UnauthorizedException.class)
+    @Transactional
     public IssuedRefreshToken rotate(String plainRefreshToken) {
         RefreshToken current = findByPlainToken(plainRefreshToken);
         Instant now = Instant.now();
 
         if (!current.isActiveAt(now)) {
-            revokeFamily(current.getFamilyId());
+            refreshTokenRevocationService.revokeActiveFamily(current.getFamilyId());
             throw new UnauthorizedException("refresh token is no longer valid");
         }
 
@@ -77,15 +83,6 @@ public class RefreshTokenService {
         }
         return refreshTokenRepository.findByTokenHash(hash(plainRefreshToken))
                 .orElseThrow(() -> new UnauthorizedException("refresh token is no longer valid"));
-    }
-
-    private void revokeFamily(UUID familyId) {
-        refreshTokenRepository.revokeActiveFamily(
-                familyId,
-                RefreshTokenStatus.ACTIVE,
-                RefreshTokenStatus.REVOKED,
-                Instant.now()
-        );
     }
 
     private String generatePlainToken() {
