@@ -8,6 +8,7 @@ public record RaceResponse(
         UUID id,
         String code,
         String name,
+        String description,
         int displayOrder
 ) {
 
@@ -16,8 +17,8 @@ public record RaceResponse(
                 race.getId(),
                 race.getCode(),
                 race.getName(),
+                race.getDescription(),
                 race.getDisplayOrder()
         );
     }
 }
-

@@ -9,6 +9,7 @@ public record CharacterClassResponse(
         UUID id,
         String code,
         String name,
+        String description,
         ClassArchetype archetype,
         String archetypeName,
         int displayOrder
@@ -19,10 +20,10 @@ public record CharacterClassResponse(
                 characterClass.getId(),
                 characterClass.getCode(),
                 characterClass.getName(),
+                characterClass.getDescription(),
                 characterClass.getArchetype(),
                 characterClass.getArchetype().getDisplayName(),
                 characterClass.getDisplayOrder()
         );
     }
 }
-

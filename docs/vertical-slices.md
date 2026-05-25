@@ -81,7 +81,8 @@ Current progress:
 - Race and character class master data are implemented.
 - Subclass master data is implemented.
 - Creed tag and creed master data are implemented.
-- Character profile lifecycle is still deferred.
+- Character profile create/edit/submit/review/archive lifecycle is implemented.
+- Character sheet creation remains deferred.
 
 ## Slice 3: Session Calendar And Applications
 

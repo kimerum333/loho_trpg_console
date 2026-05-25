@@ -8,10 +8,16 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
       JWT_ACCESS_TOKEN_PRIVATE_KEY: ${JWT_ACCESS_TOKEN_PRIVATE_KEY}
       JWT_ACCESS_TOKEN_PUBLIC_KEY: ${JWT_ACCESS_TOKEN_PUBLIC_KEY}
+      LOHO_STORAGE_IMAGE_DIRECTORY: /app/data/images
     expose:
       - "8080"
+    volumes:
+      - image-data:/app/data/images
 
   frontend:
     image: loho-cms-frontend:latest
     expose:
       - "80"
+
+volumes:
+  image-data:

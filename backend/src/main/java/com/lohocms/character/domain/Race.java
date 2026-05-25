@@ -20,6 +20,9 @@ public class Race {
     @Column(nullable = false, unique = true, length = 50)
     private String name;
 
+    @Column(nullable = false, length = 500)
+    private String description;
+
     @Column(nullable = false)
     private int displayOrder;
 
@@ -41,6 +44,10 @@ public class Race {
         return name;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
     public int getDisplayOrder() {
         return displayOrder;
     }
@@ -49,4 +56,3 @@ public class Race {
         return active;
     }
 }
-

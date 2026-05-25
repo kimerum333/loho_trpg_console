@@ -70,6 +70,10 @@ Notes:
   calling filtered backend APIs.
 - Character management owns character identity, lifecycle, ownership, approval,
   and sheet-level state.
+- Character profile approval is separated from character sheet approval. A
+  profile approval moves the character to sheet drafting, not to playable
+  completion.
+- Base slot usage is counted from non-archived `BASE` slot characters.
 - Race belongs to the character profile stage because it affects identity,
   appearance, and portrait selection.
 - Character classes are grouped under fixed archetypes: warrior, healer, weapon

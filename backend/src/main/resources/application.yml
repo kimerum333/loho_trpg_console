@@ -21,3 +21,10 @@ loho:
     refresh-token-ttl: P14D
     refresh-token-cookie-name: loho_refresh_token
     refresh-token-cookie-secure: ${REFRESH_TOKEN_COOKIE_SECURE:false}
+  storage:
+    image-directory: ${LOHO_STORAGE_IMAGE_DIRECTORY:./data/images}
+    max-image-bytes: ${LOHO_STORAGE_MAX_IMAGE_BYTES:5242880}
+    orphan-ttl: ${LOHO_STORAGE_ORPHAN_TTL:P1D}
+    orphan-cleanup-cron: ${LOHO_STORAGE_ORPHAN_CLEANUP_CRON:0 0 0 * * *}
+  character:
+    deletion-cleanup-cron: ${LOHO_CHARACTER_DELETION_CLEANUP_CRON:0 0 0 * * *}

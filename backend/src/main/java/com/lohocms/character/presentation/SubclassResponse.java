@@ -8,6 +8,7 @@ public record SubclassResponse(
         UUID id,
         String code,
         String name,
+        String description,
         int displayOrder
 ) {
 
@@ -16,8 +17,8 @@ public record SubclassResponse(
                 subclass.getId(),
                 subclass.getCode(),
                 subclass.getName(),
+                subclass.getDescription(),
                 subclass.getDisplayOrder()
         );
     }
 }
-

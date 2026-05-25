@@ -22,6 +22,9 @@ public class CharacterClass {
     @Column(nullable = false, unique = true, length = 50)
     private String name;
 
+    @Column(nullable = false, length = 500)
+    private String description;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private ClassArchetype archetype;
@@ -47,6 +50,10 @@ public class CharacterClass {
         return name;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
     public ClassArchetype getArchetype() {
         return archetype;
     }
@@ -59,4 +66,3 @@ public class CharacterClass {
         return active;
     }
 }
-

@@ -56,6 +56,10 @@ public class AuthCredential {
         return passwordHash;
     }
 
+    public void changePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     @PrePersist
     void prePersist() {
         Instant now = Instant.now();
@@ -68,4 +72,3 @@ public class AuthCredential {
         this.updatedAt = Instant.now();
     }
 }
-

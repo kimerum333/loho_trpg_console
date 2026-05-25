@@ -1,0 +1,94 @@
+import { ChevronDown, ChevronRight, ClipboardCheck, LogOut, ShieldCheck, Users } from 'lucide-react';
+import type { NavSection, View } from '../appTypes';
+import type { Member } from '../types';
+import { isStaff } from '../features/members/memberRules';
+
+type AppSidebarProps = {
+  busy: boolean;
+  member: Member;
+  openSections: Record<NavSection, boolean>;
+  pendingReviewCount: number;
+  view: View;
+  onLogout: () => void;
+  onToggleSection: (section: NavSection) => void;
+  onViewChange: (view: View) => void;
+};
+
+export function AppSidebar({
+  busy,
+  member,
+  openSections,
+  pendingReviewCount,
+  view,
+  onLogout,
+  onToggleSection,
+  onViewChange,
+}: AppSidebarProps) {
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <div className="brand-mark">
+          <ShieldCheck size={22} />
+        </div>
+        <div>
+          <strong>Loho CMS</strong>
+          <span>{member.role}</span>
+        </div>
+      </div>
+
+      <nav className="side-nav">
+        <div className={`nav-section ${view === 'characters' || view === 'make' ? 'active' : ''}`}>
+          <button
+            aria-expanded={openSections.characters}
+            className="nav-section-trigger"
+            type="button"
+            onClick={() => onToggleSection('characters')}
+          >
+            {openSections.characters ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+            <span>캐릭터</span>
+          </button>
+          {openSections.characters && (
+            <div className="nav-section-items">
+              <button
+                className={view === 'characters' ? 'active' : ''}
+                type="button"
+                onClick={() => onViewChange('characters')}
+              >
+                <Users size={18} />
+                내 캐릭터
+              </button>
+            </div>
+          )}
+        </div>
+        {isStaff(member) && (
+          <div className={`nav-section ${view === 'review' ? 'active' : ''}`}>
+            <button
+              aria-expanded={openSections.admin}
+              className="nav-section-trigger"
+              type="button"
+              onClick={() => onToggleSection('admin')}
+            >
+              {openSections.admin ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+              <span>관리자</span>
+              {pendingReviewCount > 0 && <span className="nav-count">{pendingReviewCount}</span>}
+            </button>
+            {openSections.admin && (
+              <div className="nav-section-items">
+                <button className={view === 'review' ? 'active' : ''} type="button" onClick={() => onViewChange('review')}>
+                  <ClipboardCheck size={18} />
+                  승인 대기
+                  {pendingReviewCount > 0 && <span className="nav-count">{pendingReviewCount}</span>}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </nav>
+
+      <button className="ghost-button sidebar-logout" disabled={busy} type="button" onClick={onLogout}>
+        <LogOut size={17} />
+        로그아웃
+      </button>
+    </aside>
+  );
+}

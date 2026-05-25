@@ -28,11 +28,14 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-loho_local_password}
       JWT_ACCESS_TOKEN_PRIVATE_KEY: ${JWT_ACCESS_TOKEN_PRIVATE_KEY:-}
       JWT_ACCESS_TOKEN_PUBLIC_KEY: ${JWT_ACCESS_TOKEN_PUBLIC_KEY:-}
+      LOHO_STORAGE_IMAGE_DIRECTORY: /app/data/images
     depends_on:
       postgres:
         condition: service_healthy
     ports:
       - "8080:8080"
+    volumes:
+      - image-data:/app/data/images
 
   frontend:
     build:
@@ -64,3 +67,4 @@ services:
 
 volumes:
   postgres-data:
+  image-data:
