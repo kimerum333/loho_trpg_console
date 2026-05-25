@@ -90,6 +90,40 @@ On Windows without `make`:
 .\test-reset.cmd
 ```
 
+## Talent CSV Dry Run
+
+Analyze `talent_table.csv` without writing to the database:
+
+```bash
+make talent-dry-run
+```
+
+Equivalent direct Gradle command:
+
+```bash
+gradle -p backend talentCsvDryRun
+```
+
+The report is written to:
+
+- `backend/build/reports/talent-csv-dry-run.md`
+
+Admins can also run the same flow through the web app:
+
+1. Sign in with an `ADMIN` account.
+2. Open `관리자 > 탤런트 임포트`.
+3. Upload a CSV file and run `드라이런`.
+4. Run `임포트` only when the issue count is `0`.
+
+The backing API is:
+
+- `POST /api/admin/talent-imports/dry-run`
+- `POST /api/admin/talent-imports`
+
+Both endpoints accept `multipart/form-data` with a `file` part. Import is
+idempotent: the same CSV should create rows on the first run and update the
+same rows on later runs.
+
 ## Database Strategy
 
 Loho CMS uses PostgreSQL across local development, integration tests, and

@@ -84,7 +84,39 @@ Current progress:
 - Character profile create/edit/submit/review/archive lifecycle is implemented.
 - Character sheet creation remains deferred.
 
-## Slice 3: Session Calendar And Applications
+## Slice 3: Talent Master
+
+Goal: Staff can maintain reusable talent data before character sheets reference
+it.
+
+Scope:
+
+- Talent master table.
+- Talent timing, check, range, target, attack, and usage-limit metadata.
+- Talent props such as terrain, space, scene effects, traps, and destructible
+  installed objects.
+- EX powers granted by talents, modeled as talent-shaped records with max SR 1.
+- Talent tags and acquisition restrictions for source-table filtering.
+- Raw/formula fields that preserve CSV source expressions that do not fit cleanly
+  into normalized enums.
+- Staff-only create/update API.
+- Admin-only CSV dry-run and idempotent import API.
+- Admin UI for uploading the source CSV, reviewing the dry-run report, and
+  executing import only after the issue count reaches zero.
+- Authenticated active talent list API.
+- Validation for conditional fields such as contest stats, range number, target
+  number, check modifiers, and usage-limit formula.
+
+Demo:
+
+- GM creates a talent master record.
+- GM links installed props and granted EX powers to a talent.
+- Admin uploads `talent_table.csv`, reviews the dry-run report, and imports the
+  parsed master data.
+- Players can read active talent master records.
+- Invalid conditional combinations are rejected.
+
+## Slice 4: Session Calendar And Applications
 
 Goal: GMs can schedule sessions and players can apply.
 
@@ -102,7 +134,7 @@ Demo:
 - Player applies with approved character.
 - GM accepts application.
 
-## Slice 4: Session Result And Rewards
+## Slice 5: Session Result And Rewards
 
 Goal: GMs can record what happened and assign rewards.
 
@@ -119,7 +151,7 @@ Demo:
 - GM completes session.
 - Player sees reward history.
 
-## Slice 5: Item Master
+## Slice 6: Item Master
 
 Goal: Admins can maintain reusable item data.
 
@@ -135,7 +167,7 @@ Demo:
 - Admin creates item master entries.
 - GM searches item master when entering session results.
 
-## Slice 6: Named Item Auction
+## Slice 7: Named Item Auction
 
 Goal: Named item drops can be auctioned and settled.
 
@@ -153,7 +185,7 @@ Demo:
 - Players bid.
 - Admin closes auction and settlement is recorded.
 
-## Slice 7: Requests And Complaints
+## Slice 8: Requests And Complaints
 
 Goal: Players can submit administrative requests.
 
@@ -171,7 +203,7 @@ Demo:
 - Admin resolves it.
 - Player sees decision.
 
-## Slice 8: Email Notification
+## Slice 9: Email Notification
 
 Goal: Important workflow updates can notify users by email.
 

@@ -24,6 +24,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.apache.commons:commons-csv:1.11.0'
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
@@ -38,4 +39,20 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+tasks.register('talentCsvDryRun', JavaExec) {
+    group = 'verification'
+    description = 'Analyze talent_table.csv and write a dry-run import report without touching the database.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.lohocms.talent.importer.TalentCsvDryRunReporter'
+
+    def inputPath = providers.gradleProperty('talentCsv')
+            .orElse(file('../talent_table.csv').path)
+    def outputPath = providers.gradleProperty('talentReport')
+            .orElse(layout.buildDirectory.file('reports/talent-csv-dry-run.md').map { it.asFile.path })
+
+    doFirst {
+        args = [inputPath.get(), outputPath.get()]
+    }
 }

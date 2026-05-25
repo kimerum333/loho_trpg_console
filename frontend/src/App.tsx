@@ -7,6 +7,7 @@ import { AuthPanel } from './features/auth/AuthPanel';
 import { CharacterForm } from './features/characters/CharacterForm';
 import { CharacterList } from './features/characters/CharacterList';
 import { ReviewQueue } from './features/characters/ReviewQueue';
+import { TalentImportPanel } from './features/talents/TalentImportPanel';
 import {
   buildInitialForm,
   emptyMasters,
@@ -335,6 +336,8 @@ export default function App() {
           }
         />
       )}
+
+      {view === 'talent-import' && <TalentImportPanel token={token} />}
     </WorkspaceLayout>
   );
 }
@@ -345,6 +348,9 @@ function viewTitle(view: View, editingId: string | null) {
   }
   if (view === 'review') {
     return '승인 대기열';
+  }
+  if (view === 'talent-import') {
+    return '탤런트 임포트';
   }
   return '내 캐릭터';
 }

@@ -19,6 +19,34 @@ export interface AuthResponse {
   member: Member;
 }
 
+export interface TalentImportPreview {
+  csvRecords: number;
+  emptyRows: number;
+  sectionRows: number;
+  talentRows: number;
+  exPowerRows: number;
+  propRows: number;
+  issueCount: number;
+  propRelationRows: number;
+  exPowerRelationRows: number;
+  reportMarkdown: string;
+}
+
+export interface TalentImportResult {
+  csvRecords: number;
+  talentRows: number;
+  exPowerRows: number;
+  propRows: number;
+  issueCount: number;
+  createdTalents: number;
+  updatedTalents: number;
+  createdProps: number;
+  updatedProps: number;
+  propRelationRows: number;
+  grantedExPowerLinks: number;
+  reportMarkdown: string;
+}
+
 export type ImageAssetStatus = 'ORPHAN' | 'CONNECTED';
 
 export interface ImageAsset {

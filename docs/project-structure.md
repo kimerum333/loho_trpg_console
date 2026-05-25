@@ -22,7 +22,7 @@ com.lohocms
   auth
   member
   item
-  skill
+  talent
   character
   gmcurrency
   inventory
@@ -36,4 +36,3 @@ com.lohocms
 
 Each domain can own its controller, application service, entity, repository,
 DTOs, and tests.
-

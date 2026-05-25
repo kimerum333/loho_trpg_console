@@ -66,7 +66,7 @@ Notes:
 - Additional character slots can be opened through administrative action or a
   future purchase/reward policy.
 - Character creation will depend heavily on master data from class, subclass,
-  skill, and item domains. The frontend can compose the character-making flow by
+  talent, and item domains. The frontend can compose the character-making flow by
   calling filtered backend APIs.
 - Character management owns character identity, lifecycle, ownership, approval,
   and sheet-level state.
@@ -148,31 +148,57 @@ Important workflows:
 - Notice can target all users or specific roles.
 - Rule documents can be edited and versioned.
 
-### Skill Master
+### Talent Master
 
-Skill master data is similar to item master data, but it is used by character
+Talent master data is similar to item master data, but it is used by character
 creation and character sheet configuration.
 
 Entities:
 
-- Skill master
-- Skill category
-- Skill tag
-- Skill prerequisite
+- Talent master
+- Talent timing
+- Talent check rule
+- Talent range and target rule
+- Talent usage limit
+- Talent prop
+- Prop master
+- EX power
+- Talent tag
+- Talent acquisition restriction
 - Class
 - Subclass
 
 Important workflows:
 
-- Admin maintains class, subclass, and skill master data.
-- Character creation queries available skills by class, subclass, level, and
+- Admin maintains class, subclass, and talent master data.
+- Character creation queries available talents by class, subclass, level, and
   prerequisites.
-- Skills can be searched or filtered by tags.
+- Talents can be searched or filtered by type and combat metadata.
+- A talent can install one or more props, such as traps, poison gas, terrain,
+  spaces, objects, walls, or scene effects.
+- A talent can grant one or more EX powers. EX powers use the same data shape as
+  talents, but their max SR is fixed to 1 and they are not normal learned
+  talents.
+- Talent acquisition restrictions are stored separately from the talent row.
+  They preserve source text and optionally carry a normalized type and reference
+  code for class, archetype, race, subclass, common, or free-text conditions.
+- Talent tags are stored as repeatable rows because the source data contains
+  many searchable tags beyond combat/general/training/attack-type shortcuts.
+- Source CSV import is an admin operation. The dry-run report must be clean
+  before import, and import uses deterministic generated codes so repeated runs
+  update the same talent and prop rows instead of duplicating them.
 
 Notes:
 
-- Skill tags should be flexible master data.
-- Character-selected skills should be modeled separately from skill master data.
+- The source term is talent, not skill, so code and API naming should use
+  `Talent`.
+- Character-selected talents should be modeled separately from talent master
+  data.
+- Talent API responses include related props and granted EX powers because those
+  related records can be necessary to understand what the talent actually does.
+- CSV-imported source text should be preserved through raw/formula fields for
+  timing, check, target, range, cost, usage limit, and prop PR. The normalized
+  enum fields support filtering, while raw fields prevent rule text loss.
 
 ### GM Currency
 

@@ -1,6 +1,6 @@
 COMPOSE_TEST = docker compose -p loho-cms-test -f docker-compose.test.yml
 
-.PHONY: test-up test-down test-reset test-logs test-ps
+.PHONY: test-up test-down test-reset test-logs test-ps talent-dry-run
 
 test-up:
 	$(COMPOSE_TEST) down --remove-orphans
@@ -22,3 +22,6 @@ test-logs:
 
 test-ps:
 	$(COMPOSE_TEST) ps
+
+talent-dry-run:
+	gradle -p backend talentCsvDryRun

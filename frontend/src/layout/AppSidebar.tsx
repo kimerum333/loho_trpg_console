@@ -1,7 +1,7 @@
-import { ChevronDown, ChevronRight, ClipboardCheck, LogOut, ShieldCheck, Users } from 'lucide-react';
+import { ChevronDown, ChevronRight, ClipboardCheck, Database, LogOut, ShieldCheck, Users } from 'lucide-react';
 import type { NavSection, View } from '../appTypes';
 import type { Member } from '../types';
-import { isStaff } from '../features/members/memberRules';
+import { isAdmin, isStaff } from '../features/members/memberRules';
 
 type AppSidebarProps = {
   busy: boolean;
@@ -60,8 +60,8 @@ export function AppSidebar({
             </div>
           )}
         </div>
-        {isStaff(member) && (
-          <div className={`nav-section ${view === 'review' ? 'active' : ''}`}>
+        {(isStaff(member) || isAdmin(member)) && (
+          <div className={`nav-section ${view === 'review' || view === 'talent-import' ? 'active' : ''}`}>
             <button
               aria-expanded={openSections.admin}
               className="nav-section-trigger"
@@ -79,6 +79,16 @@ export function AppSidebar({
                   승인 대기
                   {pendingReviewCount > 0 && <span className="nav-count">{pendingReviewCount}</span>}
                 </button>
+                {isAdmin(member) && (
+                  <button
+                    className={view === 'talent-import' ? 'active' : ''}
+                    type="button"
+                    onClick={() => onViewChange('talent-import')}
+                  >
+                    <Database size={18} />
+                    탤런트 임포트
+                  </button>
+                )}
               </div>
             )}
           </div>

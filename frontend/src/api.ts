@@ -8,6 +8,8 @@ import type {
   Race,
   SaveCharacterProfileRequest,
   Subclass,
+  TalentImportPreview,
+  TalentImportResult,
 } from './types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
@@ -65,6 +67,32 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return (await response.json()) as T;
 }
 
+async function multipartRequest<T>(path: string, token: string, file: File): Promise<T> {
+  const formData = new FormData();
+  formData.set('file', file);
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    let errorBody: ErrorBody | null = null;
+    try {
+      errorBody = (await response.json()) as ErrorBody;
+    } catch {
+      errorBody = null;
+    }
+    throw new ApiError(response.status, errorBody?.message ?? errorBody?.error ?? 'request failed');
+  }
+
+  return (await response.json()) as T;
+}
+
 export const api = {
   login(email: string, password: string) {
     return request<AuthResponse>('/auth/login', {
@@ -89,29 +117,15 @@ export const api = {
   },
 
   async uploadImage(token: string, file: File) {
-    const formData = new FormData();
-    formData.set('file', file);
+    return multipartRequest<ImageAsset>('/images', token, file);
+  },
 
-    const response = await fetch(`${API_BASE_URL}/images`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    });
+  talentImportDryRun(token: string, file: File) {
+    return multipartRequest<TalentImportPreview>('/admin/talent-imports/dry-run', token, file);
+  },
 
-    if (!response.ok) {
-      let errorBody: ErrorBody | null = null;
-      try {
-        errorBody = (await response.json()) as ErrorBody;
-      } catch {
-        errorBody = null;
-      }
-      throw new ApiError(response.status, errorBody?.message ?? errorBody?.error ?? 'request failed');
-    }
-
-    return (await response.json()) as ImageAsset;
+  talentImport(token: string, file: File) {
+    return multipartRequest<TalentImportResult>('/admin/talent-imports', token, file);
   },
 
   async masters(token: string): Promise<Masters> {
