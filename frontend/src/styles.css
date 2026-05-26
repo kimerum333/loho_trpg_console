@@ -1379,6 +1379,46 @@ button.tag-chip {
   font-weight: 900;
 }
 
+.item-rule-card.weapon .talent-card-title {
+  background: #dce1e4;
+}
+
+.item-rule-card.weapon .talent-card-tags {
+  background: #c7d2d5;
+}
+
+.item-rule-card.armor .talent-card-title {
+  background: #dfe4dc;
+}
+
+.item-rule-card.armor .talent-card-tags {
+  background: #ccd7c6;
+}
+
+.item-rule-card.support .talent-card-title {
+  background: #dfe3e8;
+}
+
+.item-rule-card.support .talent-card-tags {
+  background: #cbd4df;
+}
+
+.item-rule-card.consumable .talent-card-title {
+  background: #e5e1da;
+}
+
+.item-rule-card.consumable .talent-card-tags {
+  background: #d8d1c5;
+}
+
+.item-rule-card.summon .talent-card-title {
+  background: #e2dee7;
+}
+
+.item-rule-card.summon .talent-card-tags {
+  background: #d3cdda;
+}
+
 .talent-card-description {
   min-height: 86px;
   padding: 9px 10px 13px;

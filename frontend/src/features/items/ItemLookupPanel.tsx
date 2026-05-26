@@ -12,7 +12,6 @@ type ItemFilterState = {
   query: string;
   category: string;
   weaponType: string;
-  weaponAttackType: string;
   equipmentPosition: string;
   sale: 'all' | 'shop' | 'not-for-sale' | 'trade-locked';
   tag: string;
@@ -23,15 +22,51 @@ type Option = {
   label: string;
 };
 
+type ItemCardVariant = 'weapon' | 'armor' | 'support' | 'consumable' | 'summon' | 'generic';
+
+type RuleCellValue = {
+  label: string;
+  value: string;
+};
+
 const emptyFilters: ItemFilterState = {
   query: '',
   category: '',
   weaponType: '',
-  weaponAttackType: '',
   equipmentPosition: '',
   sale: 'all',
   tag: '',
 };
+
+const lightweightWeaponFilter = '__LIGHTWEIGHT__';
+
+const equipmentPositionOrder = [
+  'ONE_HAND',
+  'TWO_HANDS',
+  'LIGHT_ARMOR',
+  'MEDIUM_ARMOR',
+  'HEAVY_ARMOR',
+  'ARMS',
+  'LEGS',
+  'HEAD',
+  'CLOAK',
+  'SUPPORT',
+  'BAG',
+];
+
+const weaponFilterOrder = [
+  'SWORD',
+  lightweightWeaponFilter,
+  'MACE_AXE',
+  'KATANA',
+  'WHIP',
+  'SPEAR',
+  'MARTIAL',
+  'THROWN',
+  'BOW',
+  'CROSSBOW',
+  'STAFF',
+];
 
 export function ItemLookupPanel({ token }: ItemLookupPanelProps) {
   const [items, setItems] = useState<Item[]>([]);
@@ -107,7 +142,7 @@ export function ItemLookupPanel({ token }: ItemLookupPanelProps) {
           onChange={(value) => updateFilter('category', value)}
         />
         <FilterSelect
-          label="위치"
+          label="장비 위치"
           options={options.positions}
           value={filters.equipmentPosition}
           onChange={(value) => updateFilter('equipmentPosition', value)}
@@ -117,12 +152,6 @@ export function ItemLookupPanel({ token }: ItemLookupPanelProps) {
           options={options.weaponTypes}
           value={filters.weaponType}
           onChange={(value) => updateFilter('weaponType', value)}
-        />
-        <FilterSelect
-          label="공격"
-          options={options.weaponAttackTypes}
-          value={filters.weaponAttackType}
-          onChange={(value) => updateFilter('weaponAttackType', value)}
         />
         <FilterSelect label="태그" options={options.tags} value={filters.tag} onChange={(value) => updateFilter('tag', value)} />
         <label className="compact-label">
@@ -175,9 +204,7 @@ export function ItemLookupPanel({ token }: ItemLookupPanelProps) {
                       <span>IR {item.rank}</span>
                     </span>
                     <span className="talent-index-meta">
-                      {item.categoryName}
-                      {item.equipmentPositionName ? ` · ${item.equipmentPositionName}` : ''}
-                      {item.weaponTypeName ? ` · ${item.weaponTypeName}` : ''}
+                      {formatIndexMeta(item)}
                     </span>
                     <span className="talent-index-tags">
                       {item.tags.slice(0, 3).map((tag) => (
@@ -249,8 +276,12 @@ function ItemDetail({ item }: { item: Item }) {
 }
 
 function ItemCard({ item }: { item: Item }) {
+  const variant = resolveItemCardVariant(item);
+  const primaryCells = buildPrimaryCells(item, variant);
+  const statCells = buildStatCells(item, variant);
+
   return (
-    <article className="talent-rule-card item-rule-card">
+    <article className={`talent-rule-card item-rule-card ${variant}`}>
       <header className="talent-card-title">
         <div>
           <h3>{item.name}</h3>
@@ -272,25 +303,18 @@ function ItemCard({ item }: { item: Item }) {
       </div>
 
       <dl className="talent-card-grid">
-        <RuleCell label="분류" value={item.categoryRaw ?? item.categoryName} />
-        <RuleCell label="위치" value={item.equipmentPositionName ?? '-'} />
-        <RuleCell label="무기" value={formatWeapon(item)} />
-        <RuleCell label="사거리" value={item.rangeRaw ?? '-'} />
-        <RuleCell label="가격" value={formatPrice(item)} />
-        <RuleCell label="판정" value={item.checkRaw ?? '-'} />
-        <RuleCell label="타이밍" value={item.timingRaw ?? '-'} />
-        <RuleCell label="대상" value={item.targetRaw ?? '-'} />
-        <RuleCell label="코스트" value={item.costRaw ?? '-'} />
+        {primaryCells.map((cell) => (
+          <RuleCell key={cell.label} label={cell.label} value={cell.value} />
+        ))}
       </dl>
 
-      <dl className="item-stat-grid">
-        <RuleCell label="공격력" value={formatStat(item.attackPower, item.extraAttackPower)} />
-        <RuleCell label="마력" value={formatStat(item.magicPower, item.extraMagicPower)} />
-        <RuleCell label="명중" value={formatNullable(item.hitModifier)} />
-        <RuleCell label="행동" value={formatNullable(item.actionModifier)} />
-        <RuleCell label="물방" value={formatNullable(item.physicalDefense)} />
-        <RuleCell label="마방" value={formatNullable(item.magicalDefense)} />
-      </dl>
+      {statCells.length > 0 && (
+        <dl className="item-stat-grid">
+          {statCells.map((cell) => (
+            <RuleCell key={cell.label} label={cell.label} value={cell.value} />
+          ))}
+        </dl>
+      )}
 
       {item.effect && <p className="talent-card-description">{item.effect}</p>}
       {item.flavorText && <p className="item-flavor">{item.flavorText}</p>}
@@ -323,80 +347,237 @@ function RelatedPowerCard({ power }: { power: ItemRelatedPower }) {
   );
 }
 
+function resolveItemCardVariant(item: Item): ItemCardVariant {
+  if (item.category === 'SUMMON' || item.tags.includes('소환')) {
+    return 'summon';
+  }
+  if (item.weaponType !== null && !item.instrument) {
+    return 'weapon';
+  }
+  if (item.category === 'ARMOR' || hasAnyTag(item, ['연갑', '경갑', '평갑', '중갑'])) {
+    return 'armor';
+  }
+  if (item.category === 'SUPPORT' || item.category === 'MAGIC_TOOL' || hasAnyTag(item, ['보조장비', '방패', '악기', '마석', '마도서'])) {
+    return 'support';
+  }
+  if (item.category === 'CONSUMABLE' || hasAnyTag(item, ['소모품', '식료', '물약', '주약', '두루마리', '영부', '보주'])) {
+    return 'consumable';
+  }
+  return 'generic';
+}
+
+function buildPrimaryCells(item: Item, variant: ItemCardVariant): RuleCellValue[] {
+  if (variant === 'weapon') {
+    return [
+      { label: '무기', value: formatWeapon(item) },
+      { label: '공격', value: item.weaponAttackTypeName ?? '-' },
+      { label: '위치', value: item.equipmentPositionName ?? '-' },
+      { label: '사거리', value: item.rangeRaw ?? '-' },
+      { label: '가격', value: formatPrice(item) },
+      { label: '구매', value: formatAvailability(item) },
+    ];
+  }
+  if (variant === 'armor') {
+    return [
+      { label: '방어구', value: item.equipmentPositionName ?? item.categoryRaw ?? item.categoryName },
+      { label: '물방', value: formatNullable(item.physicalDefense) },
+      { label: '마방', value: formatNullable(item.magicalDefense) },
+      { label: '행동', value: formatModifier(item.actionModifier) },
+      { label: '가격', value: formatPrice(item) },
+      { label: '구매', value: formatAvailability(item) },
+    ];
+  }
+  if (variant === 'support') {
+    return [
+      { label: '보조', value: formatSupportKind(item) },
+      { label: '위치', value: item.equipmentPositionName ?? '-' },
+      { label: '가격', value: formatPrice(item) },
+      { label: '타이밍', value: item.timingRaw ?? '-' },
+      { label: '대상', value: item.targetRaw ?? '-' },
+      { label: '구매', value: formatAvailability(item) },
+    ];
+  }
+  if (variant === 'consumable') {
+    return [
+      { label: '분류', value: item.categoryRaw ?? item.categoryName },
+      { label: '타이밍', value: item.timingRaw ?? '-' },
+      { label: '대상', value: item.targetRaw ?? '-' },
+      { label: '사거리', value: item.rangeRaw ?? '-' },
+      { label: '판정', value: item.checkRaw ?? '-' },
+      { label: '가격', value: formatPrice(item) },
+    ];
+  }
+  if (variant === 'summon') {
+    return [
+      { label: 'MG', value: item.magicGrade === null ? '-' : String(item.magicGrade) },
+      { label: '타이밍', value: item.timingRaw ?? '-' },
+      { label: '대상', value: item.targetRaw ?? '-' },
+      { label: '사거리', value: item.rangeRaw ?? '-' },
+      { label: '코스트', value: item.costRaw ?? '-' },
+      { label: 'EX', value: `${item.relatedPowers.length}개` },
+    ];
+  }
+  return [
+    { label: '분류', value: item.categoryRaw ?? item.categoryName },
+    { label: '위치', value: item.equipmentPositionName ?? '-' },
+    { label: '무기', value: formatWeapon(item) },
+    { label: '타이밍', value: item.timingRaw ?? '-' },
+    { label: '대상', value: item.targetRaw ?? '-' },
+    { label: '가격', value: formatPrice(item) },
+  ];
+}
+
+function buildStatCells(item: Item, variant: ItemCardVariant): RuleCellValue[] {
+  if (variant === 'weapon') {
+    return [
+      { label: '공격력', value: formatStat(item.attackPower, item.extraAttackPower) },
+      { label: '마력', value: formatStat(item.magicPower, item.extraMagicPower) },
+      { label: '명중', value: formatModifier(item.hitModifier) },
+      { label: '행동', value: formatModifier(item.actionModifier) },
+      { label: '물방', value: formatNullable(item.physicalDefense) },
+      { label: '마방', value: formatNullable(item.magicalDefense) },
+    ];
+  }
+  if (variant === 'armor') {
+    return [];
+  }
+  if (variant === 'support') {
+    return [
+      { label: '공격+', value: formatNullable(item.extraAttackPower ?? item.attackPower) },
+      { label: '마력+', value: formatNullable(item.extraMagicPower ?? item.magicPower) },
+      { label: '명중', value: formatModifier(item.hitModifier) },
+      { label: '행동', value: formatModifier(item.actionModifier) },
+      { label: '물방', value: formatNullable(item.physicalDefense) },
+      { label: '마방', value: formatNullable(item.magicalDefense) },
+    ];
+  }
+  return [];
+}
+
 function filterItems(items: Item[], filters: ItemFilterState) {
   const query = filters.query.trim().toLocaleLowerCase('ko-KR');
-  return items.filter((item) => {
-    if (query) {
-      const haystack = [
-        item.name,
-        item.code,
-        item.categoryName,
-        item.categoryRaw,
-        item.effect,
-        item.flavorText,
-        item.eventName,
-        ...item.tags,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLocaleLowerCase('ko-KR');
-      if (!haystack.includes(query)) {
+  return items
+    .filter((item) => {
+      if (query) {
+        const haystack = [
+          item.name,
+          item.code,
+          item.categoryName,
+          item.categoryRaw,
+          item.effect,
+          item.flavorText,
+          item.eventName,
+          ...item.tags,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLocaleLowerCase('ko-KR');
+        if (!haystack.includes(query)) {
+          return false;
+        }
+      }
+      if (filters.category && item.category !== filters.category) {
         return false;
       }
-    }
-    if (filters.category && item.category !== filters.category) {
-      return false;
-    }
-    if (filters.weaponType && item.weaponType !== filters.weaponType) {
-      return false;
-    }
-    if (filters.weaponAttackType && item.weaponAttackType !== filters.weaponAttackType) {
-      return false;
-    }
-    if (filters.equipmentPosition && item.equipmentPosition !== filters.equipmentPosition) {
-      return false;
-    }
-    if (filters.tag && !item.tags.includes(filters.tag)) {
-      return false;
-    }
-    if (filters.sale === 'shop' && (item.notForSale || item.tradeLocked)) {
-      return false;
-    }
-    if (filters.sale === 'not-for-sale' && !item.notForSale) {
-      return false;
-    }
-    if (filters.sale === 'trade-locked' && !item.tradeLocked) {
-      return false;
-    }
-    return true;
-  });
+      if (filters.weaponType && !matchesWeaponFilter(item, filters.weaponType)) {
+        return false;
+      }
+      if (filters.equipmentPosition && item.equipmentPosition !== filters.equipmentPosition) {
+        return false;
+      }
+      if (filters.tag && !item.tags.includes(filters.tag)) {
+        return false;
+      }
+      if (filters.sale === 'shop' && (item.notForSale || item.tradeLocked)) {
+        return false;
+      }
+      if (filters.sale === 'not-for-sale' && !item.notForSale) {
+        return false;
+      }
+      if (filters.sale === 'trade-locked' && !item.tradeLocked) {
+        return false;
+      }
+      return true;
+    })
+    .sort(compareItemsForIndex);
+}
+
+function matchesWeaponFilter(item: Item, weaponFilter: string) {
+  if (weaponFilter === lightweightWeaponFilter) {
+    return item.lightweight;
+  }
+  return item.weaponType === weaponFilter && !item.instrument;
+}
+
+function compareItemsForIndex(left: Item, right: Item) {
+  return (
+    left.rank - right.rank ||
+    compareNullableNumber(left.magicGrade, right.magicGrade) ||
+    left.displayOrder - right.displayOrder ||
+    left.name.localeCompare(right.name, 'ko-KR')
+  );
+}
+
+function compareNullableNumber(left: number | null, right: number | null) {
+  if (left === right) {
+    return 0;
+  }
+  if (left === null) {
+    return 1;
+  }
+  if (right === null) {
+    return -1;
+  }
+  return left - right;
 }
 
 function buildFilterOptions(items: Item[]) {
+  const categories = buildOptions(items, (item) => item.category, (item) => item.categoryName);
+  const positions = buildOrderedOptions(
+    items.filter((item) => item.equipmentPosition !== null),
+    (item) => item.equipmentPosition ?? '',
+    (item) => item.equipmentPositionName ?? '',
+    equipmentPositionOrder,
+  );
+  const weaponTypes = buildWeaponFilterOptions(items);
+  const excludedTagLabels = buildExcludedTagLabels(categories, positions, weaponTypes);
+
   return {
-    categories: buildOptions(items, (item) => item.category, (item) => item.categoryName),
-    positions: buildOptions(
-      items.filter((item) => item.equipmentPosition !== null),
-      (item) => item.equipmentPosition ?? '',
-      (item) => item.equipmentPositionName ?? '',
-    ),
-    weaponTypes: buildOptions(
-      items.filter((item) => item.weaponType !== null),
-      (item) => item.weaponType ?? '',
-      (item) => item.weaponTypeName ?? '',
-    ),
-    weaponAttackTypes: buildOptions(
-      items.filter((item) => item.weaponAttackType !== null),
-      (item) => item.weaponAttackType ?? '',
-      (item) => item.weaponAttackTypeName ?? '',
-    ),
+    categories,
+    positions,
+    weaponTypes,
     tags: [...new Set(items.flatMap((item) => item.tags))]
+      .filter((tag) => !excludedTagLabels.has(tag))
       .sort((left, right) => left.localeCompare(right, 'ko-KR'))
       .map((tag) => ({ value: tag, label: tag })),
   };
 }
 
+function buildOrderedOptions(items: Item[], valueOf: (item: Item) => string, labelOf: (item: Item) => string, order: string[]) {
+  const optionMap = buildOptionMap(items, valueOf, labelOf);
+  return order.filter((value) => optionMap.has(value)).map((value) => ({ value, label: optionMap.get(value) ?? value }));
+}
+
+function buildWeaponFilterOptions(items: Item[]) {
+  const optionMap = buildOptionMap(
+    items.filter((item) => item.weaponType !== null && !item.instrument),
+    (item) => item.weaponType ?? '',
+    (item) => item.weaponTypeName ?? '',
+  );
+  if (items.some((item) => item.lightweight)) {
+    optionMap.set(lightweightWeaponFilter, '경량');
+  }
+  return weaponFilterOrder.filter((value) => optionMap.has(value)).map((value) => ({ value, label: optionMap.get(value) ?? value }));
+}
+
 function buildOptions(items: Item[], valueOf: (item: Item) => string, labelOf: (item: Item) => string) {
+  const optionMap = buildOptionMap(items, valueOf, labelOf);
+  return [...optionMap.entries()]
+    .map(([value, label]) => ({ value, label }))
+    .sort((left, right) => left.label.localeCompare(right.label, 'ko-KR'));
+}
+
+function buildOptionMap(items: Item[], valueOf: (item: Item) => string, labelOf: (item: Item) => string) {
   const optionMap = new Map<string, string>();
   for (const item of items) {
     const value = valueOf(item);
@@ -405,13 +586,39 @@ function buildOptions(items: Item[], valueOf: (item: Item) => string, labelOf: (
       optionMap.set(value, label);
     }
   }
-  return [...optionMap.entries()]
-    .map(([value, label]) => ({ value, label }))
-    .sort((left, right) => left.label.localeCompare(right.label, 'ko-KR'));
+  return optionMap;
+}
+
+function buildExcludedTagLabels(...optionGroups: Option[][]) {
+  return new Set(optionGroups.flat().map((option) => option.label));
 }
 
 function hasActiveFilters(filters: ItemFilterState) {
   return Object.entries(filters).some(([key, value]) => value !== emptyFilters[key as keyof ItemFilterState]);
+}
+
+function hasAnyTag(item: Item, tags: string[]) {
+  return tags.some((tag) => item.tags.includes(tag));
+}
+
+function formatIndexMeta(item: Item) {
+  const variant = resolveItemCardVariant(item);
+  if (variant === 'weapon') {
+    return [item.categoryName, item.weaponTypeName, item.weaponAttackTypeName, item.rangeRaw].filter(Boolean).join(' · ');
+  }
+  if (variant === 'armor') {
+    return [item.categoryName, item.equipmentPositionName, `물방 ${item.physicalDefense ?? '-'}`, `마방 ${item.magicalDefense ?? '-'}`].join(' · ');
+  }
+  if (variant === 'support') {
+    return [item.categoryName, formatSupportKind(item), item.equipmentPositionName].filter(Boolean).join(' · ');
+  }
+  if (variant === 'consumable') {
+    return [item.categoryName, item.timingRaw, item.targetRaw].filter(Boolean).join(' · ');
+  }
+  if (variant === 'summon') {
+    return [item.categoryName, `MG ${item.magicGrade ?? '-'}`, `EX ${item.relatedPowers.length}`].join(' · ');
+  }
+  return [item.categoryName, item.equipmentPositionName, item.weaponTypeName].filter(Boolean).join(' · ');
 }
 
 function formatWeapon(item: Item) {
@@ -422,6 +629,39 @@ function formatWeapon(item: Item) {
     return '방패';
   }
   return [item.weaponTypeName, item.weaponAttackTypeName].filter(Boolean).join(' · ') || '-';
+}
+
+function formatSupportKind(item: Item) {
+  if (item.shield) {
+    return '방패';
+  }
+  if (item.instrument) {
+    return '악기';
+  }
+  if (item.tags.includes('마석')) {
+    return '마석';
+  }
+  if (item.tags.includes('마도서')) {
+    return '마도서';
+  }
+  if (item.tags.includes('가방')) {
+    return '가방';
+  }
+  if (item.tags.includes('외투')) {
+    return '외투';
+  }
+  return item.categoryRaw ?? item.categoryName;
+}
+
+function formatAvailability(item: Item) {
+  const labels = [];
+  if (item.notForSale) {
+    labels.push('비매품');
+  }
+  if (item.tradeLocked) {
+    labels.push('거래불가');
+  }
+  return labels.length > 0 ? labels.join(' · ') : '상점';
 }
 
 function formatPrice(item: Item) {
@@ -446,4 +686,11 @@ function formatStat(base: number | null, extra: number | null) {
 
 function formatNullable(value: number | null) {
   return value === null ? '-' : String(value);
+}
+
+function formatModifier(value: number | null) {
+  if (value === null) {
+    return '-';
+  }
+  return value > 0 ? `+${value}` : String(value);
 }
