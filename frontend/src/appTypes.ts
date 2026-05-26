@@ -4,6 +4,7 @@ export type View =
   | 'sheet-lookup'
   | 'talent-lookup'
   | 'item-lookup'
+  | 'prefix-lookup'
   | 'review'
   | 'talent-import'
   | 'item-import';

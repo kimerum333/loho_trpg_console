@@ -9,6 +9,7 @@ import { CharacterList } from './features/characters/CharacterList';
 import { ReviewQueue } from './features/characters/ReviewQueue';
 import { ItemImportPanel } from './features/items/ItemImportPanel';
 import { ItemLookupPanel } from './features/items/ItemLookupPanel';
+import { PrefixEffectLookupPanel } from './features/items/PrefixEffectLookupPanel';
 import { SheetLookupPanel } from './features/sheets/SheetLookupPanel';
 import { TalentImportPanel } from './features/talents/TalentImportPanel';
 import { TalentLookupPanel } from './features/talents/TalentLookupPanel';
@@ -346,6 +347,7 @@ export default function App() {
         <SheetLookupPanel
           characters={characters}
           onOpenItems={() => setView('item-lookup')}
+          onOpenPrefixes={() => setView('prefix-lookup')}
           onOpenTalents={() => setView('talent-lookup')}
         />
       )}
@@ -353,6 +355,8 @@ export default function App() {
       {view === 'talent-lookup' && <TalentLookupPanel classGroups={masters?.classGroups ?? []} token={token} />}
 
       {view === 'item-lookup' && <ItemLookupPanel token={token} />}
+
+      {view === 'prefix-lookup' && <PrefixEffectLookupPanel token={token} />}
 
       {view === 'talent-import' && <TalentImportPanel token={token} />}
 
@@ -376,6 +380,9 @@ function viewTitle(view: View, editingId: string | null) {
   }
   if (view === 'item-lookup') {
     return '아이템 자료실';
+  }
+  if (view === 'prefix-lookup') {
+    return '프리픽스드 자료실';
   }
   if (view === 'talent-import') {
     return '특기 임포트';

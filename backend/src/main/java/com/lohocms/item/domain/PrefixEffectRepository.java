@@ -10,5 +10,7 @@ public interface PrefixEffectRepository extends JpaRepository<PrefixEffect, UUID
 
     List<PrefixEffect> findByActiveTrueOrderByDisplayOrderAscNameAsc();
 
+    List<PrefixEffect> findBySourceFileInAndActiveTrue(List<String> sourceFiles);
+
     Optional<PrefixEffect> findByCode(String code);
 }

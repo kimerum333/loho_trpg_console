@@ -246,3 +246,11 @@ Scope:
 Demo:
 
 - Character approval or session application update sends email in local/dev mode.
+
+## Backlog: Inter-Session Activities
+
+Goal: Characters can perform structured activities between sessions.
+
+See:
+
+- [Inter-Session Activity Slice](slices/inter-session-activity-slice.md)

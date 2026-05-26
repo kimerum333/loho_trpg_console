@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +57,7 @@ public class ItemCsvImportService {
                 updatedPrefixEffects++;
             }
         }
+        deactivateMissingPrefixEffects(parsed);
 
         int createdItems = 0;
         int updatedItems = 0;
@@ -172,6 +175,18 @@ public class ItemCsvImportService {
         return created;
     }
 
+    private void deactivateMissingPrefixEffects(ParsedItemCsv parsed) {
+        if (parsed.prefixEffects().isEmpty()) {
+            return;
+        }
+        Set<String> importedCodes = parsed.prefixEffects().stream()
+                .map(PrefixCandidate::code)
+                .collect(Collectors.toSet());
+        prefixEffectRepository.findBySourceFileInAndActiveTrue(parsed.sourceFiles()).stream()
+                .filter(prefixEffect -> !importedCodes.contains(prefixEffect.getCode()))
+                .forEach(PrefixEffect::deactivate);
+    }
+
     private ItemRelatedPower toRelatedPower(Item item, ItemRelatedPowerCandidate candidate) {
         return new ItemRelatedPower(
                 item,
@@ -196,6 +211,9 @@ public class ItemCsvImportService {
                     candidate.magicGrade(),
                     candidate.repeatable(),
                     candidate.applicableRaw(),
+                    candidate.exclusiveRequirementRaw(),
+                    candidate.applicableItemNames(),
+                    candidate.uniquePossessionLimit(),
                     candidate.effect(),
                     candidate.sourceFile(),
                     candidate.sourceRecordNumber(),
@@ -211,6 +229,9 @@ public class ItemCsvImportService {
                 candidate.magicGrade(),
                 candidate.repeatable(),
                 candidate.applicableRaw(),
+                candidate.exclusiveRequirementRaw(),
+                candidate.applicableItemNames(),
+                candidate.uniquePossessionLimit(),
                 candidate.effect(),
                 candidate.sourceFile(),
                 candidate.sourceRecordNumber(),

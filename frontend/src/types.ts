@@ -319,6 +319,9 @@ export interface PrefixEffect {
   magicGrade: number;
   repeatable: boolean;
   applicableRaw: string;
+  exclusiveRequirementRaw: string | null;
+  applicableItemNames: string[];
+  uniquePossessionLimit: boolean;
   effect: string;
   sourceFile: string;
   sourceRecordNumber: number;

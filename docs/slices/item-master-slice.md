@@ -207,6 +207,19 @@ Applicability is partly structured and partly free text:
 For the first import, preserve `applicableRaw` without enforcing applicability
 rules. Parse reliable tags later when sheet validation needs them.
 
+Updated working decisions:
+
+- Expand selectable variants into separate prefix effects during import. Examples
+  include elemental variants and similar "choose one option" effects.
+- Preserve exclusive requirements such as `〈전사직〉 전용` in a raw text column
+  such as `exclusiveRequirementRaw` rather than modeling each requirement type
+  immediately.
+- Store item-name-only applicability such as `무기집, 상급 무기집` or
+  `집중의 마도서` in `applicableItemNames`. A separate join table is deferred
+  until validation needs richer item-name matching.
+- Store "cannot own two or more items with this prefix" as a simple flag for
+  later inventory validation.
+
 Stack policy should initially be conservative:
 
 - Preserve raw effect text.

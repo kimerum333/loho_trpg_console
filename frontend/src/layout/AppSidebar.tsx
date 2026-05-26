@@ -8,6 +8,7 @@ import {
   PackageSearch,
   ScrollText,
   ShieldCheck,
+  Sparkles,
   Users,
 } from 'lucide-react';
 import type { NavSection, View } from '../appTypes';
@@ -107,6 +108,14 @@ export function AppSidebar({
                 <PackageSearch size={18} />
                 아이템
               </button>
+              <button
+                className={view === 'prefix-lookup' ? 'active' : ''}
+                type="button"
+                onClick={() => onViewChange('prefix-lookup')}
+              >
+                <Sparkles size={18} />
+                프리픽스드
+              </button>
             </div>
           )}
         </div>
@@ -164,5 +173,5 @@ export function AppSidebar({
 }
 
 function isLibraryView(view: View) {
-  return view === 'sheet-lookup' || view === 'talent-lookup' || view === 'item-lookup';
+  return view === 'sheet-lookup' || view === 'talent-lookup' || view === 'item-lookup' || view === 'prefix-lookup';
 }

@@ -29,6 +29,15 @@ public class PrefixEffect {
     @Column(nullable = false, length = 255)
     private String applicableRaw;
 
+    @Column(length = 100)
+    private String exclusiveRequirementRaw;
+
+    @Column(length = 255)
+    private String applicableItemNames;
+
+    @Column(nullable = false)
+    private boolean uniquePossessionLimit;
+
     @Column(nullable = false, columnDefinition = "text")
     private String effect;
 
@@ -57,6 +66,9 @@ public class PrefixEffect {
             int magicGrade,
             boolean repeatable,
             String applicableRaw,
+            String exclusiveRequirementRaw,
+            String applicableItemNames,
+            boolean uniquePossessionLimit,
             String effect,
             String sourceFile,
             int sourceRecordNumber,
@@ -70,6 +82,9 @@ public class PrefixEffect {
                 magicGrade,
                 repeatable,
                 applicableRaw,
+                exclusiveRequirementRaw,
+                applicableItemNames,
+                uniquePossessionLimit,
                 effect,
                 sourceFile,
                 sourceRecordNumber,
@@ -85,6 +100,9 @@ public class PrefixEffect {
             int magicGrade,
             boolean repeatable,
             String applicableRaw,
+            String exclusiveRequirementRaw,
+            String applicableItemNames,
+            boolean uniquePossessionLimit,
             String effect,
             String sourceFile,
             int sourceRecordNumber,
@@ -96,11 +114,18 @@ public class PrefixEffect {
         this.magicGrade = magicGrade;
         this.repeatable = repeatable;
         this.applicableRaw = applicableRaw;
+        this.exclusiveRequirementRaw = exclusiveRequirementRaw;
+        this.applicableItemNames = applicableItemNames;
+        this.uniquePossessionLimit = uniquePossessionLimit;
         this.effect = effect;
         this.sourceFile = sourceFile;
         this.sourceRecordNumber = sourceRecordNumber;
         this.displayOrder = displayOrder;
         this.active = active;
+    }
+
+    public void deactivate() {
+        this.active = false;
     }
 
     public UUID getId() {
@@ -125,6 +150,18 @@ public class PrefixEffect {
 
     public String getApplicableRaw() {
         return applicableRaw;
+    }
+
+    public String getExclusiveRequirementRaw() {
+        return exclusiveRequirementRaw;
+    }
+
+    public String getApplicableItemNames() {
+        return applicableItemNames;
+    }
+
+    public boolean isUniquePossessionLimit() {
+        return uniquePossessionLimit;
     }
 
     public String getEffect() {

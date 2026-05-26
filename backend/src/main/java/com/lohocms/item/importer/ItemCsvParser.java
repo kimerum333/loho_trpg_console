@@ -33,6 +33,7 @@ public final class ItemCsvParser {
 
     private static final Pattern TAG = Pattern.compile("\\[([^\\]]+)]");
     private static final Pattern BRACKETED_NAME = Pattern.compile("[\\[《]([^\\]》]+)[\\]》]");
+    private static final Pattern EXCLUSIVE_REQUIREMENT = Pattern.compile("((?:〈[^〉]+〉\\s*,\\s*)*〈[^〉]+〉\\s*전용|(?:〈[^〉]+〉\\s*,\\s*)*〈[^〉]*전용[^〉]*〉)");
     private static final Pattern INTEGER = Pattern.compile("-?\\d+");
     private static final Set<String> CONSUMABLE_CATEGORIES = Set.of(
             "소모품",
@@ -189,20 +190,96 @@ public final class ItemCsvParser {
             return;
         }
 
-        PrefixCandidate prefix = new PrefixCandidate(
-                codeFor("PREFIX", row.name()),
-                row.name(),
-                magicGrade.get(),
-                inferRepeatable(row.get("effect")),
+        List<PrefixCandidate> prefixes = toPrefixCandidates(row, magicGrade.get(), applicableRaw, accumulator.prefixEffects.size() + 1);
+        accumulator.prefixEffects.addAll(prefixes);
+        accumulator.prefixRows += prefixes.size();
+    }
+
+    private static List<PrefixCandidate> toPrefixCandidates(CsvRow row, int magicGrade, String applicableRaw, int firstDisplayOrder) {
+        String effect = row.get("effect");
+        String exclusiveRequirementRaw = inferExclusiveRequirementRaw(applicableRaw, effect);
+        String applicableItemNames = inferApplicableItemNames(applicableRaw);
+        boolean uniquePossessionLimit = inferUniquePossessionLimit(effect);
+        boolean repeatable = inferRepeatable(effect);
+
+        SelectableVariants variants = selectableVariants(effect);
+        boolean useExplicitNames = variants.names().size() == variants.options().size();
+        List<PrefixCandidate> candidates = new ArrayList<>();
+        if (variants.options().isEmpty() || useExplicitNames) {
+            candidates.add(toPrefixCandidate(
+                    row,
+                    row.name(),
+                    magicGrade,
+                    repeatable,
+                    applicableRaw,
+                    exclusiveRequirementRaw,
+                    applicableItemNames,
+                    uniquePossessionLimit,
+                    effect,
+                    firstDisplayOrder
+            ));
+        } else {
+            String defaultOption = defaultSelectableOption(effect).orElse("기본");
+            candidates.add(toPrefixCandidate(
+                    row,
+                    row.name() + "(" + defaultOption + ")",
+                    magicGrade,
+                    repeatable,
+                    applicableRaw,
+                    exclusiveRequirementRaw,
+                    applicableItemNames,
+                    uniquePossessionLimit,
+                    selectedVariantEffect(effect, defaultOption),
+                    firstDisplayOrder
+            ));
+        }
+
+        for (int index = 0; index < variants.options().size(); index++) {
+            String option = variants.options().get(index);
+            String name = useExplicitNames ? variants.names().get(index) : row.name() + "(" + option + ")";
+            candidates.add(toPrefixCandidate(
+                    row,
+                    name,
+                    magicGrade,
+                    repeatable,
+                    applicableRaw,
+                    exclusiveRequirementRaw,
+                    applicableItemNames,
+                    uniquePossessionLimit,
+                    selectedVariantEffect(effect, option),
+                    firstDisplayOrder + candidates.size()
+            ));
+        }
+        return candidates;
+    }
+
+    private static PrefixCandidate toPrefixCandidate(
+            CsvRow row,
+            String name,
+            int magicGrade,
+            boolean repeatable,
+            String applicableRaw,
+            String exclusiveRequirementRaw,
+            String applicableItemNames,
+            boolean uniquePossessionLimit,
+            String effect,
+            int displayOrder
+    ) {
+        return new PrefixCandidate(
+                codeFor("PREFIX", name),
+                name,
+                magicGrade,
+                repeatable,
                 applicableRaw,
-                row.get("effect"),
+                exclusiveRequirementRaw,
+                applicableItemNames,
+                uniquePossessionLimit,
+                effect,
                 row.filename(),
                 Math.toIntExact(row.recordNumber()),
-                accumulator.prefixEffects.size() + 1,
+                displayOrder,
                 true
         );
-        accumulator.prefixEffects.add(prefix);
-        accumulator.prefixRows++;
     }
 
     private static ItemCandidate toItemCandidate(
@@ -523,7 +600,90 @@ public final class ItemCsvParser {
         String cleaned = clean(effect);
         return cleaned.contains("중복해 선택 가능")
                 || cleaned.contains("중복 선택 가능")
-                || cleaned.contains("몇 번이고 부여");
+                || cleaned.contains("몇 번이고 부여")
+                || cleaned.contains("몇 번이든 부여")
+                || (cleaned.contains("다른 프리픽스드") && cleaned.contains("추가로 부여할 수"));
+    }
+
+    private static String inferExclusiveRequirementRaw(String applicableRaw, String effect) {
+        return findExclusiveRequirement(applicableRaw)
+                .or(() -> findExclusiveRequirement(effect))
+                .orElse(null);
+    }
+
+    private static Optional<String> findExclusiveRequirement(String text) {
+        Matcher matcher = EXCLUSIVE_REQUIREMENT.matcher(clean(text));
+        if (!matcher.find()) {
+            return Optional.empty();
+        }
+        return Optional.of(clean(matcher.group(1)));
+    }
+
+    private static String inferApplicableItemNames(String applicableRaw) {
+        String cleaned = clean(applicableRaw);
+        if (cleaned.isBlank() || cleaned.contains("[") || cleaned.contains("〈") || "모든무기".equals(compact(cleaned))) {
+            return null;
+        }
+        List<String> names = Arrays.stream(cleaned.split(","))
+                .map(ItemCsvParser::clean)
+                .filter(name -> !name.isBlank())
+                .toList();
+        return names.isEmpty() ? null : String.join(", ", names);
+    }
+
+    private static boolean inferUniquePossessionLimit(String effect) {
+        return clean(effect).contains("2개 이상 소지할 수 없다");
+    }
+
+    private static SelectableVariants selectableVariants(String effect) {
+        String cleaned = clean(effect);
+        int start = cleaned.indexOf("이 효과를 선택할 때");
+        if (start < 0) {
+            return SelectableVariants.empty();
+        }
+        int end = cleaned.indexOf("중 하나로 바꾸어도 좋다", start);
+        if (end < 0) {
+            return SelectableVariants.empty();
+        }
+
+        List<String> options = bracketValues(cleaned.substring(start, end));
+        if (options.isEmpty()) {
+            return SelectableVariants.empty();
+        }
+
+        int nameStart = cleaned.indexOf("접두어를", end);
+        if (nameStart < 0) {
+            return new SelectableVariants(options, List.of());
+        }
+        int nameEnd = cleaned.indexOf("변경할 것", nameStart);
+        String nameSegment = nameEnd < 0 ? cleaned.substring(nameStart) : cleaned.substring(nameStart, nameEnd);
+        return new SelectableVariants(options, bracketValues(nameSegment));
+    }
+
+    private static Optional<String> defaultSelectableOption(String effect) {
+        String cleaned = clean(effect);
+        int start = cleaned.indexOf("이 효과를 선택할 때");
+        if (start < 0) {
+            return Optional.empty();
+        }
+        List<String> values = bracketValues(cleaned.substring(0, start));
+        if (values.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(values.get(values.size() - 1));
+    }
+
+    private static List<String> bracketValues(String text) {
+        Matcher matcher = TAG.matcher(clean(text));
+        List<String> values = new ArrayList<>();
+        while (matcher.find()) {
+            values.add(clean(matcher.group(1)));
+        }
+        return values;
+    }
+
+    private static String selectedVariantEffect(String effect, String option) {
+        return "선택값: [" + option + "]\n원문 효과: " + clean(effect);
     }
 
     private static Optional<Integer> findHeaderIndex(List<CSVRecord> records) {
@@ -870,6 +1030,9 @@ public final class ItemCsvParser {
             int magicGrade,
             boolean repeatable,
             String applicableRaw,
+            String exclusiveRequirementRaw,
+            String applicableItemNames,
+            boolean uniquePossessionLimit,
             String effect,
             String sourceFile,
             int sourceRecordNumber,
@@ -901,6 +1064,16 @@ public final class ItemCsvParser {
             String eventName,
             ItemSourceRowKind sourceRowKind
     ) {
+    }
+
+    private record SelectableVariants(
+            List<String> options,
+            List<String> names
+    ) {
+
+        private static SelectableVariants empty() {
+            return new SelectableVariants(List.of(), List.of());
+        }
     }
 
     private static final class Accumulator {

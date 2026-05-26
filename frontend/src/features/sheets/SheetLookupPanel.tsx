@@ -1,4 +1,4 @@
-import { BookOpen, PackageSearch, ScrollText } from 'lucide-react';
+import { BookOpen, PackageSearch, ScrollText, Sparkles } from 'lucide-react';
 import { Portrait } from '../../components/Portrait';
 import type { CharacterProfile } from '../../types';
 import { buildCharacterTags } from '../characters/characterTags';
@@ -7,10 +7,11 @@ import { StatusBadge } from '../characters/StatusBadge';
 type SheetLookupPanelProps = {
   characters: CharacterProfile[];
   onOpenItems: () => void;
+  onOpenPrefixes: () => void;
   onOpenTalents: () => void;
 };
 
-export function SheetLookupPanel({ characters, onOpenItems, onOpenTalents }: SheetLookupPanelProps) {
+export function SheetLookupPanel({ characters, onOpenItems, onOpenPrefixes, onOpenTalents }: SheetLookupPanelProps) {
   const sheetCandidates = characters.filter((character) => character.status === 'SHEET_DRAFT');
 
   return (
@@ -76,7 +77,14 @@ export function SheetLookupPanel({ characters, onOpenItems, onOpenTalents }: She
             <PackageSearch size={20} />
             <div>
               <strong>아이템 자료</strong>
-              <p>아이템 마스터가 준비되면 이 흐름에 붙입니다.</p>
+              <p>시작 장비와 소비품 후보를 비교합니다.</p>
+            </div>
+          </button>
+          <button className="reference-card action" type="button" onClick={onOpenPrefixes}>
+            <Sparkles size={20} />
+            <div>
+              <strong>프리픽스드 자료</strong>
+              <p>마법부여 효과와 적용 대상을 조회합니다.</p>
             </div>
           </button>
         </aside>

@@ -1419,6 +1419,14 @@ button.tag-chip {
   background: #d3cdda;
 }
 
+.prefix-rule-card .talent-card-title {
+  background: #e4e0d9;
+}
+
+.prefix-rule-card .talent-card-tags {
+  background: #d7d0c5;
+}
+
 .talent-card-description {
   min-height: 86px;
   padding: 9px 10px 13px;
