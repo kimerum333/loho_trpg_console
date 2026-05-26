@@ -111,7 +111,7 @@ export function AppSidebar({
           )}
         </div>
         {(isStaff(member) || isAdmin(member)) && (
-          <div className={`nav-section ${view === 'review' || view === 'talent-import' ? 'active' : ''}`}>
+          <div className={`nav-section ${view === 'review' || view === 'talent-import' || view === 'item-import' ? 'active' : ''}`}>
             <button
               aria-expanded={openSections.admin}
               className="nav-section-trigger"
@@ -130,14 +130,24 @@ export function AppSidebar({
                   {pendingReviewCount > 0 && <span className="nav-count">{pendingReviewCount}</span>}
                 </button>
                 {isAdmin(member) && (
-                  <button
-                    className={view === 'talent-import' ? 'active' : ''}
-                    type="button"
-                    onClick={() => onViewChange('talent-import')}
-                  >
-                    <Database size={18} />
-                    특기 임포트
-                  </button>
+                  <>
+                    <button
+                      className={view === 'talent-import' ? 'active' : ''}
+                      type="button"
+                      onClick={() => onViewChange('talent-import')}
+                    >
+                      <Database size={18} />
+                      특기 임포트
+                    </button>
+                    <button
+                      className={view === 'item-import' ? 'active' : ''}
+                      type="button"
+                      onClick={() => onViewChange('item-import')}
+                    >
+                      <Database size={18} />
+                      아이템 임포트
+                    </button>
+                  </>
                 )}
               </div>
             )}

@@ -20,6 +20,7 @@ See:
 - [Character Master Slice](docs/slices/character-master-slice.md)
 - [Character Profile Slice](docs/slices/character-profile-slice.md)
 - [Sheet, Item, And Talent Lookup Slice](docs/slices/sheet-item-talent-lookup-slice.md)
+- [Item Master Slice](docs/slices/item-master-slice.md)
 - [Architecture Decisions](docs/architecture-decisions.md)
 - [Project Structure](docs/project-structure.md)
 - [Environment Strategy](docs/environment-strategy.md)

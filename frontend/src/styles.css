@@ -1331,6 +1331,54 @@ button.tag-chip {
   font-weight: 800;
 }
 
+.item-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-bottom: 1px solid #9aa2aa;
+}
+
+.item-stat-grid div {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  border-right: 1px solid #9aa2aa;
+  border-bottom: 1px solid #aeb5bc;
+}
+
+.item-stat-grid div:nth-child(3n) {
+  border-right: 0;
+}
+
+.item-stat-grid div:nth-last-child(-n + 3) {
+  border-bottom: 0;
+}
+
+.item-stat-grid dt,
+.item-stat-grid dd {
+  min-width: 0;
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.item-stat-grid dt {
+  display: grid;
+  place-items: center;
+  color: #111820;
+  background: #aeb8bd;
+  font-weight: 900;
+  text-align: center;
+}
+
+.item-stat-grid dd {
+  overflow-wrap: anywhere;
+  color: #050607;
+  background: #c8d0d2;
+  font-weight: 900;
+}
+
 .talent-card-description {
   min-height: 86px;
   padding: 9px 10px 13px;
@@ -1340,6 +1388,23 @@ button.tag-chip {
   font-weight: 700;
   line-height: 1.45;
   white-space: pre-wrap;
+}
+
+.item-flavor,
+.item-source-note {
+  padding: 8px 10px;
+  border-top: 1px solid #aeb5bc;
+  color: #2f3b45;
+  background: #e1e5e6;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.item-source-note {
+  color: #254c4d;
+  background: #d8e3e2;
 }
 
 .talent-detail-section {
@@ -1615,23 +1680,28 @@ button.tag-chip {
     grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
   }
 
-  .talent-card-grid {
+  .talent-card-grid,
+  .item-stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .talent-card-grid div:nth-child(3n) {
+  .talent-card-grid div:nth-child(3n),
+  .item-stat-grid div:nth-child(3n) {
     border-right: 1px solid #9aa2aa;
   }
 
-  .talent-card-grid div:nth-child(2n) {
+  .talent-card-grid div:nth-child(2n),
+  .item-stat-grid div:nth-child(2n) {
     border-right: 0;
   }
 
-  .talent-card-grid div:nth-last-child(-n + 3) {
+  .talent-card-grid div:nth-last-child(-n + 3),
+  .item-stat-grid div:nth-last-child(-n + 3) {
     border-bottom: 1px solid #aeb5bc;
   }
 
-  .talent-card-grid div:nth-last-child(-n + 2) {
+  .talent-card-grid div:nth-last-child(-n + 2),
+  .item-stat-grid div:nth-last-child(-n + 2) {
     border-bottom: 0;
   }
 }
@@ -1750,7 +1820,9 @@ button.tag-chip {
   .talent-card-title,
   .talent-card-tags,
   .talent-card-grid,
-  .talent-card-grid div {
+  .talent-card-grid div,
+  .item-stat-grid,
+  .item-stat-grid div {
     grid-template-columns: 1fr;
   }
 
@@ -1767,12 +1839,18 @@ button.tag-chip {
   .talent-card-grid div:nth-child(2n),
   .talent-card-grid div:nth-child(3n),
   .talent-card-grid div:nth-last-child(-n + 2),
-  .talent-card-grid div:nth-last-child(-n + 3) {
+  .talent-card-grid div:nth-last-child(-n + 3),
+  .item-stat-grid div,
+  .item-stat-grid div:nth-child(2n),
+  .item-stat-grid div:nth-child(3n),
+  .item-stat-grid div:nth-last-child(-n + 2),
+  .item-stat-grid div:nth-last-child(-n + 3) {
     border-right: 0;
     border-bottom: 1px solid #aeb5bc;
   }
 
-  .talent-card-grid div:last-child {
+  .talent-card-grid div:last-child,
+  .item-stat-grid div:last-child {
     border-bottom: 0;
   }
 

@@ -200,6 +200,50 @@ Notes:
   timing, check, target, range, cost, usage limit, and prop PR. The normalized
   enum fields support filtering, while raw fields prevent rule text loss.
 
+### Item Master
+
+Item master data is reusable item, equipment, summon, service, and prefix data.
+It is used by library lookup first, then by character sheet equipment and
+inventory workflows.
+
+Entities:
+
+- Item master
+- Item tag
+- Item related EX power
+- Prefix effect
+- Item category
+- Equipment position
+- Weapon type
+- Weapon attack type
+
+Important workflows:
+
+- Admin imports the current `item-csv` files after a clean dry-run.
+- Players browse item master data in the library while comparing starting
+  equipment and talents.
+- Character sheets later reference item master records when creating actual
+  inventory items.
+- Prefix effects are imported as master data with MG, applicability text, and
+  effect text.
+- Summon and magic-tool EX power rows can be attached to items directly or by
+  matching names mentioned in item effect text.
+
+Notes:
+
+- IR allows 0 through 99 because source event summon rows include IR 0.
+- Item MG is nullable. Equipment `MG 1` through `MG 8` source columns are price
+  reference columns and are not stored as item fields.
+- Weapon types include sword, mace/axe, staff, katana, whip, thrown, bow, spear,
+  crossbow, and martial. Crossbow takes priority over bow when both tags are
+  present, while the raw tags still preserve both.
+- Instruments are not weapons. They remain searchable through tags and the
+  `instrument` flag.
+- Ranged weapon attack type is inferred from thrown, bow, and crossbow; other
+  weapon types are melee.
+- CSV-imported source text is preserved through raw fields so unusual rows can
+  be reviewed without re-opening the spreadsheet.
+
 ### GM Currency
 
 GM currency tracks resources earned and spent by users in their GM capacity.

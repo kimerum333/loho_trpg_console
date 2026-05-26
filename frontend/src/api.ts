@@ -4,7 +4,11 @@ import type {
   CharacterProfile,
   Creed,
   ImageAsset,
+  Item,
+  ItemImportPreview,
+  ItemImportResult,
   Masters,
+  PrefixEffect,
   Race,
   SaveCharacterProfileRequest,
   Subclass,
@@ -94,6 +98,34 @@ async function multipartRequest<T>(path: string, token: string, file: File): Pro
   return (await response.json()) as T;
 }
 
+async function multipartFilesRequest<T>(path: string, token: string, files: File[]): Promise<T> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('files', file);
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    let errorBody: ErrorBody | null = null;
+    try {
+      errorBody = (await response.json()) as ErrorBody;
+    } catch {
+      errorBody = null;
+    }
+    throw new ApiError(response.status, errorBody?.message ?? errorBody?.error ?? 'request failed');
+  }
+
+  return (await response.json()) as T;
+}
+
 export const api = {
   login(email: string, password: string) {
     return request<AuthResponse>('/auth/login', {
@@ -129,8 +161,24 @@ export const api = {
     return multipartRequest<TalentImportResult>('/admin/talent-imports', token, file);
   },
 
+  itemImportDryRun(token: string, files: File[]) {
+    return multipartFilesRequest<ItemImportPreview>('/admin/item-imports/dry-run', token, files);
+  },
+
+  itemImport(token: string, files: File[]) {
+    return multipartFilesRequest<ItemImportResult>('/admin/item-imports', token, files);
+  },
+
   talents(token: string) {
     return request<Talent[]>('/talents', { token });
+  },
+
+  items(token: string) {
+    return request<Item[]>('/items', { token });
+  },
+
+  prefixEffects(token: string) {
+    return request<PrefixEffect[]>('/items/prefix-effects', { token });
   },
 
   async masters(token: string): Promise<Masters> {

@@ -32,3 +32,7 @@ logs/
 # Docker / local data
 .docker/
 docker-data/
+
+# Source CSV data
+talent_table.csv
+item-csv/

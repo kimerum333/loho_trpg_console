@@ -1,0 +1,241 @@
+package com.lohocms.item;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.TestConstructor;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import com.lohocms.auth.presentation.AuthResponse;
+import com.lohocms.auth.presentation.LoginRequest;
+import com.lohocms.auth.presentation.RegisterRequest;
+import com.lohocms.item.domain.ItemCategory;
+import com.lohocms.item.domain.ItemSourceRowKind;
+import com.lohocms.item.domain.ItemWeaponAttackType;
+import com.lohocms.item.domain.ItemWeaponType;
+import com.lohocms.item.presentation.ItemImportPreviewResponse;
+import com.lohocms.item.presentation.ItemImportResultResponse;
+import com.lohocms.item.presentation.ItemResponse;
+import com.lohocms.item.presentation.PrefixEffectResponse;
+import com.lohocms.member.domain.Member;
+import com.lohocms.member.domain.MemberRepository;
+import com.lohocms.member.domain.MemberRole;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+class ItemApiIntegrationTest {
+
+    @Container
+    @ServiceConnection
+    static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+
+    private final TestRestTemplate restTemplate;
+    private final MemberRepository memberRepository;
+
+    ItemApiIntegrationTest(TestRestTemplate restTemplate, MemberRepository memberRepository) {
+        this.restTemplate = restTemplate;
+        this.memberRepository = memberRepository;
+    }
+
+    @Test
+    void itemEndpointsRequireAuthentication() {
+        ResponseEntity<String> response = restTemplate.getForEntity("/api/items", String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void adminCanDryRunAndImportItemCsvs() {
+        RegisteredMember admin = registerAdmin("item-import-admin");
+        List<CsvFixture> fixtures = List.of(
+                new CsvFixture("items.csv", itemCsvFixture()),
+                new CsvFixture("events.csv", shiftedSummonFixture()),
+                new CsvFixture("prefix.csv", prefixCsvFixture())
+        );
+
+        ResponseEntity<ItemImportPreviewResponse> preview = restTemplate.exchange(
+                "/api/admin/item-imports/dry-run",
+                HttpMethod.POST,
+                multipart(fixtures, admin.headers()),
+                ItemImportPreviewResponse.class
+        );
+
+        assertThat(preview.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(preview.getBody()).isNotNull();
+        assertThat(preview.getBody().issueCount()).isZero();
+        assertThat(preview.getBody().itemRows()).isEqualTo(3);
+        assertThat(preview.getBody().prefixRows()).isEqualTo(1);
+        assertThat(preview.getBody().relatedPowerRows()).isEqualTo(1);
+        assertThat(preview.getBody().shiftedRows()).isEqualTo(1);
+
+        ResponseEntity<ItemImportResultResponse> imported = restTemplate.exchange(
+                "/api/admin/item-imports",
+                HttpMethod.POST,
+                multipart(fixtures, admin.headers()),
+                ItemImportResultResponse.class
+        );
+
+        assertThat(imported.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(imported.getBody()).isNotNull();
+        assertThat(imported.getBody().createdItems()).isEqualTo(3);
+        assertThat(imported.getBody().createdPrefixEffects()).isEqualTo(1);
+
+        ResponseEntity<ItemImportResultResponse> importedAgain = restTemplate.exchange(
+                "/api/admin/item-imports",
+                HttpMethod.POST,
+                multipart(fixtures, admin.headers()),
+                ItemImportResultResponse.class
+        );
+
+        assertThat(importedAgain.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(importedAgain.getBody().createdItems()).isZero();
+        assertThat(importedAgain.getBody().updatedItems()).isEqualTo(3);
+        assertThat(importedAgain.getBody().updatedPrefixEffects()).isEqualTo(1);
+
+        ResponseEntity<ItemResponse[]> listed = restTemplate.exchange(
+                "/api/items",
+                HttpMethod.GET,
+                new HttpEntity<>(admin.headers()),
+                ItemResponse[].class
+        );
+
+        assertThat(listed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(listed.getBody()).isNotNull();
+        assertThat(listed.getBody())
+                .filteredOn(item -> item.name().equals("샘플 롱보우"))
+                .singleElement()
+                .satisfies(item -> {
+                    assertThat(item.category()).isEqualTo(ItemCategory.WEAPON);
+                    assertThat(item.weaponType()).isEqualTo(ItemWeaponType.BOW);
+                    assertThat(item.weaponAttackType()).isEqualTo(ItemWeaponAttackType.RANGED);
+                    assertThat(item.attackPower()).isEqualTo(5);
+                });
+        assertThat(listed.getBody())
+                .filteredOn(item -> item.name().equals("쁘띠나리히메 인형"))
+                .singleElement()
+                .satisfies(item -> {
+                    assertThat(item.category()).isEqualTo(ItemCategory.SUMMON);
+                    assertThat(item.rank()).isEqualTo(6);
+                    assertThat(item.magicGrade()).isEqualTo(2);
+                    assertThat(item.price()).isEqualTo(150);
+                    assertThat(item.sourceRowKind()).isEqualTo(ItemSourceRowKind.SHIFTED_SUMMON);
+                    assertThat(item.relatedPowers()).hasSize(1);
+                    assertThat(item.relatedPowers().get(0).name()).isEqualTo("쁘띠나리히메의 시중들기");
+                });
+
+        ResponseEntity<PrefixEffectResponse[]> prefixes = restTemplate.exchange(
+                "/api/items/prefix-effects",
+                HttpMethod.GET,
+                new HttpEntity<>(admin.headers()),
+                PrefixEffectResponse[].class
+        );
+
+        assertThat(prefixes.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(prefixes.getBody())
+                .singleElement()
+                .satisfies(prefix -> {
+                    assertThat(prefix.name()).isEqualTo("강력의");
+                    assertThat(prefix.magicGrade()).isEqualTo(1);
+                    assertThat(prefix.applicableRaw()).isEqualTo("[양손] 무기");
+                });
+    }
+
+    private RegisteredMember registerAdmin(String emailPrefix) {
+        ResponseEntity<AuthResponse> registered = restTemplate.postForEntity(
+                "/api/auth/register",
+                new RegisterRequest(uniqueEmail(emailPrefix), emailPrefix, "password123"),
+                AuthResponse.class
+        );
+
+        assertThat(registered.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(registered.getBody()).isNotNull();
+
+        Member member = memberRepository.findById(registered.getBody().member().id()).orElseThrow();
+        member.changeRole(MemberRole.ADMIN);
+        memberRepository.saveAndFlush(member);
+
+        ResponseEntity<AuthResponse> response = restTemplate.postForEntity(
+                "/api/auth/login",
+                new LoginRequest(member.getEmail(), "password123"),
+                AuthResponse.class
+        );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(response.getBody().accessToken());
+        return new RegisteredMember(response.getBody(), headers);
+    }
+
+    private HttpEntity<MultiValueMap<String, Object>> multipart(List<CsvFixture> fixtures, HttpHeaders authHeaders) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(authHeaders.getFirst(HttpHeaders.AUTHORIZATION).replace("Bearer ", ""));
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        for (CsvFixture fixture : fixtures) {
+            body.add("files", new ByteArrayResource(fixture.content().getBytes(StandardCharsets.UTF_8)) {
+                @Override
+                public String getFilename() {
+                    return fixture.filename();
+                }
+            });
+        }
+        return new HttpEntity<>(body, headers);
+    }
+
+    private String itemCsvFixture() {
+        return """
+                이름,분류,랭크,태그,공격력,명중치,사거리,물리방어,마법방어,마력,행동력,가격,효과,MG 1
+                ,일반 아이템: 무기 / 양손,,,,,,,,,,,,,
+                샘플 롱보우,무기,2,[양손] [활],5,,4Sq,,,,,80,테스트 활,
+                샘플 실드,방패,1,[한손] [방패],,,,3,2,,,50,방패 효과,
+                """;
+    }
+
+    private String shiftedSummonFixture() {
+        return """
+                이름,분류,랭크,태그,공격력,명중치,사거리,물리방어,마법방어,마력,행동력,타이밍,대상,판정,가격,효과,추가된 이벤트
+                쁘띠나리히메 인형,6,2,[소환] [준비] [비매품],인스턴트,자신,지근,없음,-,150,소환 효과,,,,,,미궁
+                쁘띠나리히메의 시중들기,,,[EX파워],행동,본문,본문,없음,본문,,EX 효과,,,,,,
+                """;
+    }
+
+    private String prefixCsvFixture() {
+        return """
+                ,,,,
+                ,MG,접두어,대응 태그,아이템 효과
+                ,1,강력의,[양손] 무기,이 무기의 공격력에 +3.
+                """;
+    }
+
+    private String uniqueEmail(String prefix) {
+        return prefix + "-" + UUID.randomUUID() + "@example.com";
+    }
+
+    private record RegisteredMember(AuthResponse auth, HttpHeaders headers) {
+    }
+
+    private record CsvFixture(String filename, String content) {
+    }
+}

@@ -7,6 +7,7 @@ import { AuthPanel } from './features/auth/AuthPanel';
 import { CharacterForm } from './features/characters/CharacterForm';
 import { CharacterList } from './features/characters/CharacterList';
 import { ReviewQueue } from './features/characters/ReviewQueue';
+import { ItemImportPanel } from './features/items/ItemImportPanel';
 import { ItemLookupPanel } from './features/items/ItemLookupPanel';
 import { SheetLookupPanel } from './features/sheets/SheetLookupPanel';
 import { TalentImportPanel } from './features/talents/TalentImportPanel';
@@ -351,9 +352,11 @@ export default function App() {
 
       {view === 'talent-lookup' && <TalentLookupPanel classGroups={masters?.classGroups ?? []} token={token} />}
 
-      {view === 'item-lookup' && <ItemLookupPanel />}
+      {view === 'item-lookup' && <ItemLookupPanel token={token} />}
 
       {view === 'talent-import' && <TalentImportPanel token={token} />}
+
+      {view === 'item-import' && <ItemImportPanel token={token} />}
     </WorkspaceLayout>
   );
 }
@@ -376,6 +379,9 @@ function viewTitle(view: View, editingId: string | null) {
   }
   if (view === 'talent-import') {
     return '특기 임포트';
+  }
+  if (view === 'item-import') {
+    return '아이템 임포트';
   }
   return '내 캐릭터';
 }

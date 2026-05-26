@@ -174,19 +174,26 @@ Demo:
 
 ## Slice 6: Item Master
 
-Goal: Admins can maintain reusable item data.
+Goal: Admins can import and maintain reusable item data before character sheet
+starting equipment references it.
 
 Scope:
 
-- Item master CRUD.
-- Item categories.
-- Search and filters.
-- Import/export decision if needed.
+- Item master table.
+- Item tags and selected normalized fields for equipment position, weapon type,
+  weapon attack type, and key combat stats.
+- Prefix effect master data with raw applicability text and conservative tag
+  parsing.
+- CSV dry-run and idempotent import for the current `item-csv` files.
+- Authenticated item lookup API.
+- Item lookup UI in the existing library workspace.
 
 Demo:
 
-- Admin creates item master entries.
-- GM searches item master when entering session results.
+- Admin dry-runs and imports item CSV files.
+- Player searches item master records in the library.
+- Player can compare item data before the character sheet loadout workflow
+  exists.
 
 ## Slice 7: Named Item Auction
 

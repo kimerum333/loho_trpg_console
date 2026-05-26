@@ -56,3 +56,19 @@ tasks.register('talentCsvDryRun', JavaExec) {
         args = [inputPath.get(), outputPath.get()]
     }
 }
+
+tasks.register('itemCsvDryRun', JavaExec) {
+    group = 'verification'
+    description = 'Analyze item-csv files and write a dry-run import report without touching the database.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.lohocms.item.importer.ItemCsvDryRunReporter'
+
+    def inputPath = providers.gradleProperty('itemCsvDir')
+            .orElse(file('../item-csv').path)
+    def outputPath = providers.gradleProperty('itemReport')
+            .orElse(layout.buildDirectory.file('reports/item-csv-dry-run.md').map { it.asFile.path })
+
+    doFirst {
+        args = [inputPath.get(), outputPath.get()]
+    }
+}

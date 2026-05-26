@@ -47,6 +47,35 @@ export interface TalentImportResult {
   reportMarkdown: string;
 }
 
+export interface ItemImportPreview {
+  sourceFiles: number;
+  csvRecords: number;
+  emptyRows: number;
+  sectionRows: number;
+  skippedRows: number;
+  itemRows: number;
+  prefixRows: number;
+  relatedPowerRows: number;
+  shiftedRows: number;
+  issueCount: number;
+  reportMarkdown: string;
+}
+
+export interface ItemImportResult {
+  sourceFiles: number;
+  csvRecords: number;
+  itemRows: number;
+  prefixRows: number;
+  relatedPowerRows: number;
+  shiftedRows: number;
+  issueCount: number;
+  createdItems: number;
+  updatedItems: number;
+  createdPrefixEffects: number;
+  updatedPrefixEffects: number;
+  reportMarkdown: string;
+}
+
 export type TalentEntryType = 'STANDARD' | 'EX_POWER';
 export type TalentTiming =
   | 'ALWAYS'
@@ -184,6 +213,117 @@ export interface Talent extends TalentInline {
   acquisitionRestrictions: TalentAcquisitionRestriction[];
   props: TalentProp[];
   grantedExPowers: TalentInline[];
+}
+
+export type ItemCategory =
+  | 'WEAPON'
+  | 'ARMOR'
+  | 'SUPPORT'
+  | 'MAGIC_TOOL'
+  | 'SUMMON'
+  | 'CONSUMABLE'
+  | 'STORAGE'
+  | 'SERVICE'
+  | 'OTHER';
+export type ItemEquipmentPosition =
+  | 'ONE_HAND'
+  | 'TWO_HANDS'
+  | 'SUPPORT'
+  | 'LIGHT_ARMOR'
+  | 'MEDIUM_ARMOR'
+  | 'HEAVY_ARMOR'
+  | 'HEAD'
+  | 'LEGS'
+  | 'ARMS'
+  | 'CLOAK'
+  | 'BAG';
+export type ItemWeaponType =
+  | 'SWORD'
+  | 'MACE_AXE'
+  | 'STAFF'
+  | 'KATANA'
+  | 'WHIP'
+  | 'THROWN'
+  | 'BOW'
+  | 'SPEAR'
+  | 'CROSSBOW'
+  | 'MARTIAL';
+export type ItemWeaponAttackType = 'MELEE' | 'RANGED';
+export type ItemSourceRowKind = 'STANDARD' | 'SHIFTED_SUMMON';
+
+export interface ItemRelatedPower {
+  id: string;
+  name: string;
+  timingRaw: string | null;
+  targetRaw: string | null;
+  rangeRaw: string | null;
+  checkRaw: string | null;
+  costRaw: string | null;
+  tagsRaw: string | null;
+  effect: string;
+  displayOrder: number;
+}
+
+export interface Item {
+  id: string;
+  code: string;
+  name: string;
+  category: ItemCategory;
+  categoryName: string;
+  categoryRaw: string | null;
+  rank: number;
+  magicGrade: number | null;
+  timingRaw: string | null;
+  targetRaw: string | null;
+  rangeRaw: string | null;
+  checkRaw: string | null;
+  costRaw: string | null;
+  price: number | null;
+  priceRaw: string | null;
+  effect: string;
+  flavorText: string | null;
+  eventName: string | null;
+  equipmentPosition: ItemEquipmentPosition | null;
+  equipmentPositionName: string | null;
+  weaponType: ItemWeaponType | null;
+  weaponTypeName: string | null;
+  weaponAttackType: ItemWeaponAttackType | null;
+  weaponAttackTypeName: string | null;
+  lightweight: boolean;
+  shield: boolean;
+  instrument: boolean;
+  notForSale: boolean;
+  tradeLocked: boolean;
+  attackPower: number | null;
+  extraAttackPower: number | null;
+  hitModifier: number | null;
+  physicalDefense: number | null;
+  magicalDefense: number | null;
+  magicPower: number | null;
+  extraMagicPower: number | null;
+  actionModifier: number | null;
+  sourceFile: string;
+  sourceRecordNumber: number;
+  sourceRowKind: ItemSourceRowKind;
+  sourceRowKindName: string;
+  displayOrder: number;
+  active: boolean;
+  tags: string[];
+  relatedPowers: ItemRelatedPower[];
+}
+
+export interface PrefixEffect {
+  id: string;
+  code: string;
+  name: string;
+  magicGrade: number;
+  repeatable: boolean;
+  applicableRaw: string;
+  effect: string;
+  sourceFile: string;
+  sourceRecordNumber: number;
+  displayOrder: number;
+  active: boolean;
 }
 
 export type ImageAssetStatus = 'ORPHAN' | 'CONNECTED';
