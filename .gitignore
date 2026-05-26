@@ -36,3 +36,6 @@ docker-data/
 # Source CSV data
 talent_table.csv
 item-csv/
+
+# Private retrospectives
+docs/retrospective/
