@@ -19,6 +19,7 @@ See:
 - [Auth Slice](docs/slices/auth-slice.md)
 - [Character Master Slice](docs/slices/character-master-slice.md)
 - [Character Profile Slice](docs/slices/character-profile-slice.md)
+- [Sheet, Item, And Talent Lookup Slice](docs/slices/sheet-item-talent-lookup-slice.md)
 - [Architecture Decisions](docs/architecture-decisions.md)
 - [Project Structure](docs/project-structure.md)
 - [Environment Strategy](docs/environment-strategy.md)
@@ -111,7 +112,7 @@ The report is written to:
 Admins can also run the same flow through the web app:
 
 1. Sign in with an `ADMIN` account.
-2. Open `관리자 > 탤런트 임포트`.
+2. Open `관리자 > 특기 임포트`.
 3. Upload a CSV file and run `드라이런`.
 4. Run `임포트` only when the issue count is `0`.
 
@@ -173,3 +174,9 @@ Current authenticated endpoints:
 - `POST /api/characters/{characterId}/approve`
 - `POST /api/characters/{characterId}/reject`
 - `POST /api/characters/{characterId}/archive`
+- `GET /api/talents`
+- `GET /api/talents/{talentId}`
+- `POST /api/talents`
+- `PUT /api/talents/{talentId}`
+- `POST /api/admin/talent-imports/dry-run`
+- `POST /api/admin/talent-imports`

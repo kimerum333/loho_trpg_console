@@ -47,6 +47,145 @@ export interface TalentImportResult {
   reportMarkdown: string;
 }
 
+export type TalentEntryType = 'STANDARD' | 'EX_POWER';
+export type TalentTiming =
+  | 'ALWAYS'
+  | 'TEXT'
+  | 'ACTION'
+  | 'BRIEFING'
+  | 'PRE_PLAY'
+  | 'INITIATIVE'
+  | 'SETUP'
+  | 'MOVE'
+  | 'MINOR'
+  | 'MAJOR'
+  | 'CLEANUP'
+  | 'BEFORE_CHECK'
+  | 'AFTER_CHECK'
+  | 'DAMAGE_ROLL'
+  | 'BEFORE_DAMAGE_APPLY'
+  | 'AFTER_DAMAGE_APPLY'
+  | 'INSTANT'
+  | 'REST_TIME';
+export type TalentCheckType = 'TEXT' | 'AUTOMATIC_SUCCESS' | 'CONTEST' | 'BASIC' | 'NONE';
+export type TalentCheckStat =
+  | 'HIT'
+  | 'DODGE'
+  | 'RESISTANCE'
+  | 'ATHLETICS'
+  | 'ENDURANCE'
+  | 'DISPEL'
+  | 'OPERATE'
+  | 'PERCEPTION'
+  | 'NEGOTIATION'
+  | 'ANALYSIS'
+  | 'KNOWLEDGE'
+  | 'IDENTIFICATION_DIFFICULTY'
+  | 'TEXT';
+export type TalentRangeType = 'WEAPON' | 'CLOSE' | 'SQUARES' | 'TEXT';
+export type TalentTargetType = 'SELF' | 'UNITS' | 'AREA' | 'WIDE_AREA' | 'LINE' | 'TEXT';
+export type TalentTargetSelection = 'SELECTIVE' | 'INDISCRIMINATE';
+export type TalentKind = 'COMBAT' | 'GENERAL';
+export type TalentAttackType =
+  | 'MELEE_ATTACK'
+  | 'WEAPON_ATTACK'
+  | 'SHOOTING_ATTACK'
+  | 'MAGIC_ATTACK'
+  | 'SPECIAL_ATTACK'
+  | 'NOT_ATTACK';
+export type TalentUsageLimitType = 'SCENARIO' | 'SCENE' | 'ROUND' | 'UNLIMITED';
+export type TalentUsageLimitFormula = 'FIXED' | 'SR_PLUS_FIXED' | 'SR' | 'SR_TIMES_FIXED';
+export type TalentPropType = 'TERRAIN' | 'SPACE' | 'OBJECT' | 'WALL' | 'SCENE_EFFECT';
+export type TalentPropAttribute = 'MAGIC' | 'MACHINE' | 'NATURAL';
+export type TalentAcquisitionRestrictionType = 'COMMON' | 'ARCHETYPE' | 'MAIN_CLASS' | 'RACE' | 'SUBCLASS' | 'TEXT';
+
+export interface TalentInline {
+  id: string;
+  code: string;
+  name: string;
+  entryType: TalentEntryType;
+  entryTypeName: string;
+  maxSr: number;
+  timing: TalentTiming;
+  timingName: string;
+  timingRaw: string | null;
+  checkType: TalentCheckType;
+  checkTypeName: string;
+  checkRaw: string | null;
+  myContestStat: TalentCheckStat | null;
+  myContestStatName: string | null;
+  myCheckModifier: string | null;
+  opponentContestStat: TalentCheckStat | null;
+  opponentContestStatName: string | null;
+  opponentCheckModifier: string | null;
+  rangeType: TalentRangeType;
+  rangeTypeName: string;
+  rangeRaw: string | null;
+  rangeSquares: number | null;
+  rangeFormula: string | null;
+  targetType: TalentTargetType;
+  targetTypeName: string;
+  targetRaw: string | null;
+  targetNumber: number | null;
+  targetFormula: string | null;
+  targetSelection: TalentTargetSelection | null;
+  targetSelectionName: string | null;
+  hateCost: number;
+  fateCost: number;
+  costRaw: string | null;
+  trainingTalent: boolean;
+  talentKind: TalentKind;
+  talentKindName: string;
+  attackType: TalentAttackType;
+  attackTypeName: string;
+  usageLimitType: TalentUsageLimitType;
+  usageLimitTypeName: string;
+  usageLimitFormula: TalentUsageLimitFormula | null;
+  usageLimitFormulaName: string | null;
+  usageLimitNumber: number | null;
+  usageLimitRaw: string | null;
+  description: string;
+  displayOrder: number;
+  active: boolean;
+}
+
+export interface TalentAcquisitionRestriction {
+  id: string;
+  restrictionType: TalentAcquisitionRestrictionType;
+  restrictionTypeName: string;
+  referenceCode: string | null;
+  displayText: string;
+  rawText: string;
+  displayOrder: number;
+}
+
+export interface TalentProp {
+  id: string;
+  propMasterId: string | null;
+  propMasterCode: string | null;
+  name: string;
+  pr: number | null;
+  prFormula: string | null;
+  propType: TalentPropType;
+  propTypeName: string;
+  attribute: TalentPropAttribute;
+  attributeName: string;
+  destructible: boolean;
+  trap: boolean;
+  disarmDifficulty: number | null;
+  analysisDifficulty: number | null;
+  description: string;
+  rawText: string | null;
+  displayOrder: number;
+}
+
+export interface Talent extends TalentInline {
+  tags: string[];
+  acquisitionRestrictions: TalentAcquisitionRestriction[];
+  props: TalentProp[];
+  grantedExPowers: TalentInline[];
+}
+
 export type ImageAssetStatus = 'ORPHAN' | 'CONNECTED';
 
 export interface ImageAsset {

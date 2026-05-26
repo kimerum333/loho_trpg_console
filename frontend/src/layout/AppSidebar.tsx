@@ -1,4 +1,15 @@
-import { ChevronDown, ChevronRight, ClipboardCheck, Database, LogOut, ShieldCheck, Users } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  ClipboardCheck,
+  Database,
+  LogOut,
+  PackageSearch,
+  ScrollText,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import type { NavSection, View } from '../appTypes';
 import type { Member } from '../types';
 import { isAdmin, isStaff } from '../features/members/memberRules';
@@ -60,6 +71,45 @@ export function AppSidebar({
             </div>
           )}
         </div>
+        <div className={`nav-section ${isLibraryView(view) ? 'active' : ''}`}>
+          <button
+            aria-expanded={openSections.library}
+            className="nav-section-trigger"
+            type="button"
+            onClick={() => onToggleSection('library')}
+          >
+            {openSections.library ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+            <span>자료실</span>
+          </button>
+          {openSections.library && (
+            <div className="nav-section-items">
+              <button
+                className={view === 'sheet-lookup' ? 'active' : ''}
+                type="button"
+                onClick={() => onViewChange('sheet-lookup')}
+              >
+                <BookOpen size={18} />
+                시트
+              </button>
+              <button
+                className={view === 'talent-lookup' ? 'active' : ''}
+                type="button"
+                onClick={() => onViewChange('talent-lookup')}
+              >
+                <ScrollText size={18} />
+                특기
+              </button>
+              <button
+                className={view === 'item-lookup' ? 'active' : ''}
+                type="button"
+                onClick={() => onViewChange('item-lookup')}
+              >
+                <PackageSearch size={18} />
+                아이템
+              </button>
+            </div>
+          )}
+        </div>
         {(isStaff(member) || isAdmin(member)) && (
           <div className={`nav-section ${view === 'review' || view === 'talent-import' ? 'active' : ''}`}>
             <button
@@ -86,7 +136,7 @@ export function AppSidebar({
                     onClick={() => onViewChange('talent-import')}
                   >
                     <Database size={18} />
-                    탤런트 임포트
+                    특기 임포트
                   </button>
                 )}
               </div>
@@ -101,4 +151,8 @@ export function AppSidebar({
       </button>
     </aside>
   );
+}
+
+function isLibraryView(view: View) {
+  return view === 'sheet-lookup' || view === 'talent-lookup' || view === 'item-lookup';
 }

@@ -7,7 +7,10 @@ import { AuthPanel } from './features/auth/AuthPanel';
 import { CharacterForm } from './features/characters/CharacterForm';
 import { CharacterList } from './features/characters/CharacterList';
 import { ReviewQueue } from './features/characters/ReviewQueue';
+import { ItemLookupPanel } from './features/items/ItemLookupPanel';
+import { SheetLookupPanel } from './features/sheets/SheetLookupPanel';
 import { TalentImportPanel } from './features/talents/TalentImportPanel';
+import { TalentLookupPanel } from './features/talents/TalentLookupPanel';
 import {
   buildInitialForm,
   emptyMasters,
@@ -41,6 +44,7 @@ export default function App() {
   const [reviewReasons, setReviewReasons] = useState<Record<string, string>>({});
   const [openNavSections, setOpenNavSections] = useState<Record<NavSection, boolean>>({
     characters: true,
+    library: true,
     admin: true,
   });
 
@@ -337,6 +341,18 @@ export default function App() {
         />
       )}
 
+      {view === 'sheet-lookup' && (
+        <SheetLookupPanel
+          characters={characters}
+          onOpenItems={() => setView('item-lookup')}
+          onOpenTalents={() => setView('talent-lookup')}
+        />
+      )}
+
+      {view === 'talent-lookup' && <TalentLookupPanel classGroups={masters?.classGroups ?? []} token={token} />}
+
+      {view === 'item-lookup' && <ItemLookupPanel />}
+
       {view === 'talent-import' && <TalentImportPanel token={token} />}
     </WorkspaceLayout>
   );
@@ -349,8 +365,17 @@ function viewTitle(view: View, editingId: string | null) {
   if (view === 'review') {
     return '승인 대기열';
   }
+  if (view === 'sheet-lookup') {
+    return '시트 자료실';
+  }
+  if (view === 'talent-lookup') {
+    return '특기 자료실';
+  }
+  if (view === 'item-lookup') {
+    return '아이템 자료실';
+  }
   if (view === 'talent-import') {
-    return '탤런트 임포트';
+    return '특기 임포트';
   }
   return '내 캐릭터';
 }

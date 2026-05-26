@@ -67,7 +67,7 @@ export function TalentImportPanel({ token }: TalentImportPanelProps) {
     <section className="panel import-panel">
       <div className="panel-heading">
         <div>
-          <h2>탤런트 CSV 임포트</h2>
+          <h2>특기 CSV 임포트</h2>
           <p>드라이런에서 이슈가 0건일 때만 실제 적재를 실행합니다.</p>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function TalentImportPanel({ token }: TalentImportPanelProps) {
               <CheckCircle2 size={17} />
               <strong>이슈 {summary.issueCount}건</strong>
               <span>
-                탤런트 {summary.talentRows} · EX파워 {summary.exPowerRows} · 프롭 {summary.propRows}
+                특기 {summary.talentRows} · EX파워 {summary.exPowerRows} · 프롭 {summary.propRows}
               </span>
             </div>
 
@@ -120,8 +120,8 @@ export function TalentImportPanel({ token }: TalentImportPanelProps) {
               <Metric label="EX 관계" value={exRelationRows} />
               {result && (
                 <>
-                  <Metric label="탤런트 생성" value={result.createdTalents} />
-                  <Metric label="탤런트 수정" value={result.updatedTalents} />
+                  <Metric label="특기 생성" value={result.createdTalents} />
+                  <Metric label="특기 수정" value={result.updatedTalents} />
                   <Metric label="프롭 생성" value={result.createdProps} />
                   <Metric label="프롭 수정" value={result.updatedProps} />
                 </>

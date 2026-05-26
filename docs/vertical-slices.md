@@ -116,6 +116,27 @@ Demo:
 - Players can read active talent master records.
 - Invalid conditional combinations are rejected.
 
+## Slice 3.5: Sheet, Item, And Talent Lookup UI
+
+Goal: Players and staff can inspect sheet-adjacent master data before full sheet
+editing, inventory, or item master CRUD exists.
+
+Scope:
+
+- Sidebar lookup section for sheet, talent, and item references.
+- Authenticated talent browser backed by the existing active talent API.
+- Client-side search and filters for imported talent metadata.
+- Talent detail panel with props, granted EX powers, restrictions, and preserved
+  raw/formula text.
+- Sheet lookup shell showing characters that reached `SHEET_DRAFT`.
+- Item lookup shell with a truthful empty state until item master data exists.
+
+Demo:
+
+- Player opens the talent browser, filters imported talents, and reads details.
+- Player opens sheet lookup and sees sheet-draft characters.
+- Player opens item lookup and sees that item master data is not implemented yet.
+
 ## Slice 4: Session Calendar And Applications
 
 Goal: GMs can schedule sessions and players can apply.

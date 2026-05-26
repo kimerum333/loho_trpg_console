@@ -8,6 +8,7 @@ import type {
   Race,
   SaveCharacterProfileRequest,
   Subclass,
+  Talent,
   TalentImportPreview,
   TalentImportResult,
 } from './types';
@@ -126,6 +127,10 @@ export const api = {
 
   talentImport(token: string, file: File) {
     return multipartRequest<TalentImportResult>('/admin/talent-imports', token, file);
+  },
+
+  talents(token: string) {
+    return request<Talent[]>('/talents', { token });
   },
 
   async masters(token: string): Promise<Masters> {
