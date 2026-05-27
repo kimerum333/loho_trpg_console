@@ -31,10 +31,14 @@ import com.loho.trpgconsole.item.domain.ItemCategory;
 import com.loho.trpgconsole.item.domain.ItemSourceRowKind;
 import com.loho.trpgconsole.item.domain.ItemWeaponAttackType;
 import com.loho.trpgconsole.item.domain.ItemWeaponType;
+import com.loho.trpgconsole.item.domain.PrefixSubmissionStatus;
 import com.loho.trpgconsole.item.presentation.ItemImportPreviewResponse;
 import com.loho.trpgconsole.item.presentation.ItemImportResultResponse;
 import com.loho.trpgconsole.item.presentation.ItemResponse;
+import com.loho.trpgconsole.item.presentation.PrefixEffectFormRequest;
 import com.loho.trpgconsole.item.presentation.PrefixEffectResponse;
+import com.loho.trpgconsole.item.presentation.PrefixEffectSubmissionResponse;
+import com.loho.trpgconsole.item.presentation.RejectPrefixEffectRequest;
 import com.loho.trpgconsole.member.domain.Member;
 import com.loho.trpgconsole.member.domain.MemberRepository;
 import com.loho.trpgconsole.member.domain.MemberRole;
@@ -61,6 +65,153 @@ class ItemApiIntegrationTest {
         ResponseEntity<String> response = restTemplate.getForEntity("/api/items", String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void memberCanSubmitPrefixEffectAndAdminCanApproveWithEdits() {
+        RegisteredMember player = registerMember("prefix-submit-player");
+        RegisteredMember admin = registerAdmin("prefix-submit-admin");
+
+        ResponseEntity<PrefixEffectSubmissionResponse> submitted = restTemplate.exchange(
+                "/api/prefix-effect-submissions",
+                HttpMethod.POST,
+                new HttpEntity<>(
+                        new PrefixEffectFormRequest(
+                                "  응원의  ",
+                                2,
+                                false,
+                                "  [머리]  ",
+                                "  〈음유시인〉 전용  ",
+                                List.of("응원봉", "응원봉", "상급 응원봉", " "),
+                                true,
+                                "  아군의 사기를 북돋운다.  "
+                        ),
+                        player.headers()
+                ),
+                PrefixEffectSubmissionResponse.class
+        );
+
+        assertThat(submitted.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(submitted.getBody()).isNotNull();
+        assertThat(submitted.getBody().status()).isEqualTo(PrefixSubmissionStatus.SUBMITTED);
+        assertThat(submitted.getBody().name()).isEqualTo("응원의");
+        assertThat(submitted.getBody().applicableRaw()).isEqualTo("[머리]");
+        assertThat(submitted.getBody().exclusiveRequirementRaw()).isEqualTo("〈음유시인〉 전용");
+        assertThat(submitted.getBody().applicableItemNames()).containsExactly("응원봉", "상급 응원봉");
+        assertThat(submitted.getBody().effect()).isEqualTo("아군의 사기를 북돋운다.");
+
+        ResponseEntity<PrefixEffectSubmissionResponse[]> adminList = restTemplate.exchange(
+                "/api/admin/prefix-effects/submissions",
+                HttpMethod.GET,
+                new HttpEntity<>(admin.headers()),
+                PrefixEffectSubmissionResponse[].class
+        );
+
+        assertThat(adminList.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(adminList.getBody()).isNotNull();
+        assertThat(adminList.getBody())
+                .filteredOn(submission -> submission.id().equals(submitted.getBody().id()))
+                .singleElement()
+                .satisfies(submission -> assertThat(submission.submittedByDisplayName()).isEqualTo("prefix-submit-player"));
+
+        ResponseEntity<PrefixEffectSubmissionResponse> approved = restTemplate.exchange(
+                "/api/admin/prefix-effects/submissions/" + submitted.getBody().id() + "/approve",
+                HttpMethod.POST,
+                new HttpEntity<>(
+                        new PrefixEffectFormRequest(
+                                "응원의 깃털",
+                                3,
+                                true,
+                                "[머리][외투]",
+                                "〈음유시인〉 전용",
+                                List.of("응원봉", "상급 응원봉"),
+                                false,
+                                "승인 과정에서 효과를 정리했다."
+                        ),
+                        admin.headers()
+                ),
+                PrefixEffectSubmissionResponse.class
+        );
+
+        assertThat(approved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(approved.getBody()).isNotNull();
+        assertThat(approved.getBody().status()).isEqualTo(PrefixSubmissionStatus.APPROVED);
+        assertThat(approved.getBody().reviewedByDisplayName()).isEqualTo("prefix-submit-admin");
+        assertThat(approved.getBody().resultingPrefixEffectId()).isNotNull();
+
+        ResponseEntity<PrefixEffectSubmissionResponse[]> mine = restTemplate.exchange(
+                "/api/prefix-effect-submissions/mine",
+                HttpMethod.GET,
+                new HttpEntity<>(player.headers()),
+                PrefixEffectSubmissionResponse[].class
+        );
+
+        assertThat(mine.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(mine.getBody()).isNotNull();
+        assertThat(mine.getBody())
+                .filteredOn(submission -> submission.id().equals(submitted.getBody().id()))
+                .singleElement()
+                .satisfies(submission -> assertThat(submission.status()).isEqualTo(PrefixSubmissionStatus.APPROVED));
+
+        ResponseEntity<PrefixEffectResponse[]> prefixes = restTemplate.exchange(
+                "/api/items/prefix-effects",
+                HttpMethod.GET,
+                new HttpEntity<>(player.headers()),
+                PrefixEffectResponse[].class
+        );
+
+        assertThat(prefixes.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(prefixes.getBody()).isNotNull();
+        assertThat(prefixes.getBody())
+                .filteredOn(prefix -> prefix.id().equals(approved.getBody().resultingPrefixEffectId()))
+                .singleElement()
+                .satisfies(prefix -> {
+                    assertThat(prefix.name()).isEqualTo("응원의 깃털");
+                    assertThat(prefix.magicGrade()).isEqualTo(3);
+                    assertThat(prefix.repeatable()).isTrue();
+                    assertThat(prefix.applicableRaw()).isEqualTo("[머리][외투]");
+                    assertThat(prefix.applicableItemNames()).containsExactly("응원봉", "상급 응원봉");
+                    assertThat(prefix.submittedByDisplayName()).isEqualTo("prefix-submit-player");
+                    assertThat(prefix.approvedByDisplayName()).isEqualTo("prefix-submit-admin");
+                });
+    }
+
+    @Test
+    void onlyAdminCanReviewPrefixEffectSubmissionsAndCannotReviewTwice() {
+        RegisteredMember player = registerMember("prefix-review-player");
+        RegisteredMember admin = registerAdmin("prefix-review-admin");
+
+        PrefixEffectSubmissionResponse submission = submitPrefixEffect(player, "검토대기");
+
+        ResponseEntity<String> forbidden = restTemplate.exchange(
+                "/api/admin/prefix-effects/submissions",
+                HttpMethod.GET,
+                new HttpEntity<>(player.headers()),
+                String.class
+        );
+
+        assertThat(forbidden.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
+        ResponseEntity<PrefixEffectSubmissionResponse> rejected = restTemplate.exchange(
+                "/api/admin/prefix-effects/submissions/" + submission.id() + "/reject",
+                HttpMethod.POST,
+                new HttpEntity<>(new RejectPrefixEffectRequest("원본 효과 확인이 필요합니다."), admin.headers()),
+                PrefixEffectSubmissionResponse.class
+        );
+
+        assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(rejected.getBody()).isNotNull();
+        assertThat(rejected.getBody().status()).isEqualTo(PrefixSubmissionStatus.REJECTED);
+        assertThat(rejected.getBody().decisionNote()).isEqualTo("원본 효과 확인이 필요합니다.");
+
+        ResponseEntity<String> rejectedAgain = restTemplate.exchange(
+                "/api/admin/prefix-effects/submissions/" + submission.id() + "/reject",
+                HttpMethod.POST,
+                new HttpEntity<>(new RejectPrefixEffectRequest("두 번째 반려"), admin.headers()),
+                String.class
+        );
+
+        assertThat(rejectedAgain.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
@@ -191,7 +342,32 @@ class ItemApiIntegrationTest {
                 .satisfies(prefix -> assertThat(prefix.effect()).contains("선택값: [창]"));
     }
 
-    private RegisteredMember registerAdmin(String emailPrefix) {
+    private PrefixEffectSubmissionResponse submitPrefixEffect(RegisteredMember member, String name) {
+        ResponseEntity<PrefixEffectSubmissionResponse> response = restTemplate.exchange(
+                "/api/prefix-effect-submissions",
+                HttpMethod.POST,
+                new HttpEntity<>(
+                        new PrefixEffectFormRequest(
+                                name,
+                                1,
+                                false,
+                                "[한손] 무기",
+                                null,
+                                List.of(),
+                                false,
+                                "테스트 효과"
+                        ),
+                        member.headers()
+                ),
+                PrefixEffectSubmissionResponse.class
+        );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        return response.getBody();
+    }
+
+    private RegisteredMember registerMember(String emailPrefix) {
         ResponseEntity<AuthResponse> registered = restTemplate.postForEntity(
                 "/api/auth/register",
                 new RegisterRequest(uniqueEmail(emailPrefix), emailPrefix, "password123"),
@@ -201,7 +377,15 @@ class ItemApiIntegrationTest {
         assertThat(registered.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(registered.getBody()).isNotNull();
 
-        Member member = memberRepository.findById(registered.getBody().member().id()).orElseThrow();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(registered.getBody().accessToken());
+        return new RegisteredMember(registered.getBody(), headers);
+    }
+
+    private RegisteredMember registerAdmin(String emailPrefix) {
+        RegisteredMember registered = registerMember(emailPrefix);
+
+        Member member = memberRepository.findById(registered.auth().member().id()).orElseThrow();
         member.changeRole(MemberRole.ADMIN);
         memberRepository.saveAndFlush(member);
 

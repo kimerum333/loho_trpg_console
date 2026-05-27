@@ -22,6 +22,3 @@ test-logs:
 
 test-ps:
 	$(COMPOSE_TEST) ps
-
-talent-dry-run:
-	gradle -p backend talentCsvDryRun

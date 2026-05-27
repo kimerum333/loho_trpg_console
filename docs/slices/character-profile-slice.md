@@ -15,7 +15,8 @@ Implemented:
 - Free-form custom creed fields when the selected creed is `CUSTOM`.
 - Player custom tags as child rows with orphan removal.
 - Base slot limit check using `members.character_slot_limit`.
-- Profile submit, approve, reject, archive workflow.
+- Profile submit, approve, reject, delete-request, restore, and delayed archive
+  workflow.
 - GM/admin review queue.
 - PostgreSQL-backed integration tests.
 
@@ -36,7 +37,9 @@ Current statuses:
 - `PROFILE_SUBMITTED`: profile is waiting for GM/admin review.
 - `PROFILE_REJECTED`: profile was rejected and can be edited.
 - `SHEET_DRAFT`: profile was approved; sheet creation can start later.
-- `ARCHIVED`: character no longer consumes a base slot.
+- `DELETE_PENDING`: deletion was requested and can still be restored.
+- `ARCHIVED`: deletion pending period expired and the character no longer
+  consumes a base slot.
 
 Allowed transitions in this slice:
 
@@ -46,7 +49,9 @@ Allowed transitions in this slice:
 - `PROFILE_REJECTED` -> submit -> `PROFILE_SUBMITTED`
 - `PROFILE_SUBMITTED` -> approve -> `SHEET_DRAFT`
 - `PROFILE_SUBMITTED` -> reject -> `PROFILE_REJECTED`
-- Any non-archived visible character -> archive -> `ARCHIVED`
+- Any non-archived visible character -> request deletion -> `DELETE_PENDING`
+- `DELETE_PENDING` -> restore -> previous visible status
+- `DELETE_PENDING` older than 24 hours -> scheduler archive -> `ARCHIVED`
 
 ## Slot Policy
 
@@ -72,14 +77,16 @@ Player-owned operations:
 - Read own profile.
 - Edit own draft or rejected profile.
 - Submit own draft or rejected profile.
-- Archive own profile.
+- Request deletion for own visible profile.
+- Restore own deletion-pending profile.
 
 Staff operations:
 
 - GM/admin can list pending profiles.
 - GM/admin can approve submitted profiles.
 - GM/admin can reject submitted profiles.
-- GM/admin can read or archive visible profiles.
+- GM/admin can read visible profiles.
+- GM/admin can request or restore deletion for visible profiles.
 
 The service checks the current member role from the database. This avoids
 trusting only a possibly stale role claim inside an already issued JWT.
@@ -135,10 +142,17 @@ POST /api/characters/{characterId}/reject
 Reject a submitted profile with a reason. GM/admin only.
 
 ```http
-POST /api/characters/{characterId}/archive
+POST /api/characters/{characterId}/delete-request
 ```
 
-Archive a profile. Owner or staff.
+Mark a profile as `DELETE_PENDING`. Owner or staff.
+
+```http
+POST /api/characters/{characterId}/restore-deletion
+```
+
+Restore a deletion-pending profile to its previous visible status. Owner or
+staff.
 
 ## Notes
 

@@ -81,39 +81,6 @@ Notes:
 - Creed tags categorize creeds. Creeds are selected during character profile
   creation and represent RP constraints or principles.
 
-### Item Master
-
-Item master data represents source item definitions, not a specific character's
-owned item instance.
-
-Entities:
-
-- Item master
-- Item category
-- Item tag
-- Item property
-- Named item template or special item definition
-
-Examples:
-
-- Longsword, attack power 10, price 100g.
-- Named item with tags such as extra attack count, damage enhancement, or
-  movement enhancement.
-
-Important workflows:
-
-- Admin creates and updates item master records.
-- Newly released items can be inserted frequently.
-- Admin attaches multiple searchable/filterable tags to special items.
-- GM or character inventory workflows reference item master records when
-  creating actual item instances.
-
-Notes:
-
-- Tags should be flexible master data, not hard-coded enum values.
-- A character-owned item should reference item master data but may carry
-  instance-specific fields later.
-
 ### Session Management
 
 Entities:
@@ -212,6 +179,7 @@ Entities:
 - Item tag
 - Item related EX power
 - Prefix effect
+- Prefix effect submission
 - Item category
 - Equipment position
 - Weapon type
@@ -226,6 +194,8 @@ Important workflows:
   inventory items.
 - Prefix effects are imported as master data with MG, applicability text, and
   effect text.
+- Members can propose prefix effects. Admins can approve with edits, reject, or
+  create prefix effects directly.
 - Summon and magic-tool EX power rows can be attached to items directly or by
   matching names mentioned in item effect text.
 
@@ -243,6 +213,8 @@ Notes:
   weapon types are melee.
 - CSV-imported source text is preserved through raw fields so unusual rows can
   be reviewed without re-opening the spreadsheet.
+- Prefix applicability stays raw-first until character-owned item validation
+  needs richer rule tables.
 
 ### GM Currency
 

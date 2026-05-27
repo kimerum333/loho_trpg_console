@@ -8,6 +8,29 @@ compare starting equipment and talents in one workflow.
 This slice should import source CSV files into searchable item and prefix master
 data. Character-owned inventory remains deferred.
 
+## Current Progress
+
+Implemented:
+
+- Item master tables, item tags, related EX powers, and prefix effects.
+- Item CSV dry-run and idempotent import.
+- Authenticated item and prefix lookup APIs.
+- Item and prefix lookup screens in the library workspace.
+- Member prefix effect submission history.
+- Admin prefix effect review with editable approval, rejection, and direct
+  creation.
+- PostgreSQL-backed integration tests for import, lookup, and prefix review
+  workflows.
+
+Deferred:
+
+- Character starting loadout.
+- Character-owned item instances.
+- Inventory movement and equipment state.
+- Prefix rule enforcement in character sheet validation.
+- Named item templates for auctions and rewards.
+- Magic price formula/table unless the UI needs price simulation.
+
 ## Current Source Files
 
 Source CSV files are stored under `item-csv/`.
@@ -178,15 +201,20 @@ The importer should report how each source value was classified.
 
 Prefix effects are separate master data.
 
-Proposed model:
+Implemented model:
 
 - `PrefixEffect`
   - code
   - name
-  - mg
-  - effect
-  - applicableRaw
+  - magicGrade
   - repeatable
+  - applicableRaw
+  - exclusiveRequirementRaw
+  - applicableItemNames
+  - uniquePossessionLimit
+  - effect
+  - source file and row metadata
+  - submitted/approved provenance
   - active
   - displayOrder
 - A later `PrefixApplicableTag` or richer applicability rule table if sheet
@@ -227,6 +255,30 @@ Stack policy should initially be conservative:
   "중복해 선택할 수는 없다", and "2개 이상 소지할 수 없다".
 - Do not over-normalize until sheet rules need enforcement.
 
+## Prefix Effect Submissions
+
+Prefix effects can also be proposed through the application instead of CSV.
+
+Implemented workflow:
+
+1. Any authenticated active member submits a proposed prefix effect.
+2. The submitted values remain preserved on the submission row.
+3. Admins can list submitted, approved, and rejected proposals.
+4. Admins approve with edits, reject with a reason, or create a prefix effect
+   directly.
+5. Approval creates an active `PrefixEffect` master row and records submitter
+   and approver provenance.
+
+Submission statuses:
+
+- `SUBMITTED`
+- `APPROVED`
+- `REJECTED`
+
+Validation remains conservative: the backend trims and stores composed raw
+applicability text and item-name applicability, but it does not attempt to
+fully validate item applicability until character-owned item workflows exist.
+
 ## Named Items
 
 Named items are an extension of prefixed items, not a separate first-class item
@@ -244,7 +296,7 @@ If auctions or rewards later need reusable named item definitions, introduce a
 
 ## Import Strategy
 
-The import workflow should mirror the talent CSV workflow:
+The import workflow mirrors the talent CSV workflow:
 
 1. Dry-run all item CSV files.
 2. Report parsed item rows, skipped section rows, prefix rows, and issues.
@@ -260,12 +312,3 @@ Importer responsibilities:
 - Preserve raw fields when normalized parsing is uncertain.
 - Classify attack/magic values into base or extra stats.
 - Preserve prefix applicability raw text and parse reliable tags only.
-
-## Deferred
-
-- Character starting loadout.
-- Character-owned item instances.
-- Inventory movement and equipment state.
-- Prefix rule enforcement in character sheet validation.
-- Named item templates for auctions and rewards.
-- Magic price formula/table unless the UI needs price simulation.

@@ -81,7 +81,8 @@ Current progress:
 - Race and character class master data are implemented.
 - Subclass master data is implemented.
 - Creed tag and creed master data are implemented.
-- Character profile create/edit/submit/review/archive lifecycle is implemented.
+- Character profile create/edit/submit/review/delete-request/restore and
+  delayed archive lifecycle is implemented.
 - Character sheet creation remains deferred.
 
 ## Slice 3: Talent Master
@@ -116,26 +117,44 @@ Demo:
 - Players can read active talent master records.
 - Invalid conditional combinations are rejected.
 
+Current progress:
+
+- Talent master persistence, create/update API, authenticated lookup API,
+  admin CSV dry-run/import API, and admin import UI are implemented.
+- Imported talent responses include props, granted EX powers, tags, acquisition
+  restrictions, and preserved raw/formula text.
+
 ## Slice 3.5: Sheet, Item, And Talent Lookup UI
 
 Goal: Players and staff can inspect sheet-adjacent master data before full sheet
-editing, inventory, or item master CRUD exists.
+editing, inventory, or item instance workflows exist.
 
 Scope:
 
-- Sidebar lookup section for sheet, talent, and item references.
+- Sidebar lookup section for sheet, talent, item, and prefix references.
 - Authenticated talent browser backed by the existing active talent API.
 - Client-side search and filters for imported talent metadata.
 - Talent detail panel with props, granted EX powers, restrictions, and preserved
   raw/formula text.
 - Sheet lookup shell showing characters that reached `SHEET_DRAFT`.
-- Item lookup shell with a truthful empty state until item master data exists.
+- Authenticated item browser backed by the active item API.
+- Authenticated prefix effect browser backed by the active prefix API.
+- Member-facing prefix effect submission screen.
 
 Demo:
 
 - Player opens the talent browser, filters imported talents, and reads details.
 - Player opens sheet lookup and sees sheet-draft characters.
-- Player opens item lookup and sees that item master data is not implemented yet.
+- Player opens item lookup and compares imported item master records.
+- Player opens prefix lookup and reads imported or admin-approved prefix effects.
+- Player submits a proposed prefix effect for admin review.
+
+Current progress:
+
+- The library sidebar, sheet lookup, talent lookup, item lookup, prefix lookup,
+  and prefix submission screens are implemented.
+- Lookup screens fetch their own read-only data and preserve loading, error,
+  empty, and no-results states.
 
 ## Slice 4: Session Calendar And Applications
 
@@ -187,6 +206,9 @@ Scope:
 - CSV dry-run and idempotent import for the current `item-csv` files.
 - Authenticated item lookup API.
 - Item lookup UI in the existing library workspace.
+- Prefix effect lookup API and UI.
+- Member prefix effect proposal workflow.
+- Admin prefix effect review and direct creation workflow.
 
 Demo:
 
@@ -194,6 +216,15 @@ Demo:
 - Player searches item master records in the library.
 - Player can compare item data before the character sheet loadout workflow
   exists.
+- Player proposes a prefix effect and sees its review status.
+- Admin approves a proposal with edits or creates a prefix effect directly.
+
+Current progress:
+
+- Item master, item tags, related EX powers, prefix effects, CSV dry-run/import,
+  lookup APIs, lookup UI, prefix submission, and admin review are implemented.
+- Character-owned inventory, starting loadout, prefix application validation, and
+  named item instance workflows remain deferred.
 
 ## Slice 7: Named Item Auction
 

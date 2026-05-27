@@ -7,7 +7,8 @@ character sheets with master data close at hand.
 
 This slice starts from lookup, not editing. The first useful demo should let a
 player open a sheet workspace, browse active talents, inspect talent details,
-and understand where item lookup will attach once item master data exists.
+browse imported items and prefix effects, and understand where full sheet
+editing will attach later.
 
 ## Current Context
 
@@ -18,33 +19,39 @@ Available now:
 - Character master APIs for race, class, subclass, and creed data.
 - Talent master persistence, CSV import, and authenticated active talent lookup.
 - Admin-only talent CSV import UI.
+- Item master persistence, CSV import, and authenticated active item lookup.
+- Prefix effect master data, lookup, member submission, and admin review.
+- Admin-only item CSV import UI.
 
 Not implemented yet:
 
 - Character sheet entity and sheet revision model.
 - Character-selected talents.
-- Item master persistence and item lookup API.
 - Character inventory.
+- Character-owned item instances and prefix application validation.
 
 ## UI Entry Point
 
-Add a new sidebar section:
+The sidebar exposes a library section:
 
 - `자료실`
   - `시트`
   - `특기`
   - `아이템`
+  - `프리픽스드`
+  - `프리픽스드 신청`
 
-The initial implementation can use a single view with tabs if that keeps the
-current `App.tsx` view model simple:
+The implementation uses separate workspace views:
 
 - `sheet-lookup`
 - `talent-lookup`
 - `item-lookup`
+- `prefix-lookup`
+- `prefix-submit`
 
-Recommended first screen: `talent-lookup`, displayed to users as `특기`. It is
-backed by an existing API and can become the reusable browser pattern for item
-lookup later.
+The lookup panels load their own read-only data when opened so workspace
+bootstrap remains focused on the current user, character profiles, and character
+master data.
 
 ## Talent Lookup
 
@@ -167,73 +174,150 @@ Future entities remain deferred until sheet editing begins.
 Players and GMs need a searchable reference for equipment and named items before
 inventory and rewards depend on item instances.
 
-### Initial State
-
-Because item master data is not implemented yet, the first UI should render a
-clear empty state:
-
-- "아이템 마스터가 아직 준비되지 않았습니다."
-- No fake item data.
-- Keep the search/filter shell minimal until the backend contract exists.
-
-### Future API
+### Data Source
 
 ```http
-GET /api/items?query=&category=&tag=&active=true
+GET /api/items
 GET /api/items/{itemId}
 ```
 
-Future list fields:
+Behavior today:
 
-- id, code, name, category, price, rank or tier, tags, active.
+- Requires authentication.
+- Returns active item master records.
+- Includes tags, normalized category/equipment/weapon fields, combat stats,
+  preserved source text, and related EX powers.
+- Client-side filtering and stable index sorting are used for the current data
+  volume.
 
-Future detail fields:
+### Filters
 
-- source text, properties, tags, named-item metadata, and later inventory
-  compatibility notes.
+Initial client-side filters:
+
+- Search text: name, code, effect, tags, source file.
+- Category.
+- Equipment position.
+- Weapon type, with `경량` exposed as a practical weapon-filter option.
+- Availability/sale state.
+- Tag, excluding labels already covered by the main category/position/weapon
+  filters.
+
+### Layout
+
+- Top toolbar: search input, compact filters, result count, refresh.
+- Main area: two-column index-and-card layout on desktop.
+- Detail cards vary by item kind so weapons, armor, support equipment,
+  consumables, summons, and generic items emphasize different comparison fields.
+- Related EX powers render as compact cards below the selected item.
+
+## Prefix Effect Lookup
+
+### User Value
+
+Players and GMs need a searchable reference for prefix effects before inventory
+and item-instance validation exist.
+
+### Data Source
+
+```http
+GET /api/items/prefix-effects
+```
+
+Behavior today:
+
+- Requires authentication.
+- Returns active imported or admin-created prefix effects.
+- Preserves `applicableRaw`, `exclusiveRequirementRaw`, item-name applicability,
+  repeatability, unique-possession limit, provenance, and effect text.
+
+### Filters
+
+Initial client-side filters:
+
+- Search text: name, code, applicability, exclusive requirement, item names,
+  source file, effect.
+- Magic grade.
+- Repeatability.
+- Applicable tag extracted from bracketed applicability text.
+
+## Prefix Effect Submission
+
+Players can submit proposed prefix effects for admin review.
+
+Implemented endpoints:
+
+```http
+POST /api/prefix-effect-submissions
+GET /api/prefix-effect-submissions/mine
+```
+
+Admin review remains under the admin section:
+
+```http
+GET /api/admin/prefix-effects/submissions
+POST /api/admin/prefix-effects/submissions/{submissionId}/approve
+POST /api/admin/prefix-effects/submissions/{submissionId}/reject
+POST /api/admin/prefix-effects
+```
+
+The submission form composes `applicableRaw` and item-name applicability from
+structured controls, but the backend stores the resulting text conservatively.
 
 ## Authorization
 
 Lookup screens are authenticated-user features.
 
-- Player: can read active talents and future active item masters.
-- GM/admin: same lookup access, with future edit actions shown only when CRUD
-  exists.
-- Admin-only CSV import remains separate under the admin section.
+- Player: can read active talents, active item masters, and active prefix
+  effects.
+- Player: can submit prefix effect proposals and read their own submission
+  history.
+- GM/admin: same lookup access.
+- Admin: can import CSV data, review prefix effect submissions, and create
+  prefix effects directly.
 
-## Frontend Implementation Plan
+## Frontend Implementation
 
-Recommended file direction:
+Relevant files:
 
 - `frontend/src/features/talents/TalentLookupPanel.tsx`
 - `frontend/src/features/talents/talentFilters.ts`
 - `frontend/src/features/sheets/SheetLookupPanel.tsx`
 - `frontend/src/features/items/ItemLookupPanel.tsx`
+- `frontend/src/features/items/PrefixEffectLookupPanel.tsx`
+- `frontend/src/features/items/PrefixEffectSubmitPanel.tsx`
+- `frontend/src/features/items/PrefixEffectReviewPanel.tsx`
 
-Shared types should be added to `frontend/src/types.ts` from backend response
-records.
+Shared response types live in `frontend/src/types.ts`.
 
-`App.tsx` changes:
+`App.tsx` responsibilities:
 
-- Extend `View`.
-- Add talent list state or load inside `TalentLookupPanel`.
-- Add sidebar entries under a new `library` nav section.
+- Own the current `View`.
+- Load lookup data inside each lookup panel.
+- Render sidebar entries under the `library` nav section.
 - Keep `loadWorkspace` focused on profile/master data; lookup panels can fetch
   their own read-only data when opened.
 
-## Backend Implementation Plan
+## Backend Implementation
 
-For the first lookup UI, no backend change is required.
+Implemented backend support:
+
+- `GET /api/talents`
+- `GET /api/items`
+- `GET /api/items/{itemId}`
+- `GET /api/items/prefix-effects`
+- `POST /api/prefix-effect-submissions`
+- `GET /api/prefix-effect-submissions/mine`
+- Admin prefix review endpoints under `/api/admin/prefix-effects`.
 
 Near-term backend improvements:
 
 - Add `TalentSearchCriteria` and filtered `GET /api/talents` query parameters.
+- Add item and prefix server-side search parameters if imported data volume
+  starts to make client-side filtering uncomfortable.
 - Consider returning a lightweight list DTO and keeping full details on
-  `GET /api/talents/{talentId}` if imported data becomes large.
+  detail endpoints if imported data becomes large.
 - Add integration tests for filter authorization and query behavior when server
   side filtering is introduced.
-
-Item backend should wait until item master scope is defined.
 
 ## Demo
 
@@ -242,15 +326,21 @@ Item backend should wait until item master scope is defined.
 3. Player searches by name/tag and filters combat metadata.
 4. Player selects a talent and reads full details, including props and EX powers.
 5. Player opens `자료실 > 시트` and sees sheet-draft characters.
-6. Player opens `자료실 > 아이템` and sees the explicit not-ready empty state.
+6. Player opens `자료실 > 아이템` and compares imported item records.
+7. Player opens `자료실 > 프리픽스드` and reads prefix effect details.
+8. Player submits a proposed prefix effect.
+9. Admin reviews the proposal and approves it into the prefix master list.
 
 ## Done Criteria
 
 - Authenticated users can open the lookup section from the sidebar.
 - Talent lookup loads data from `GET /api/talents`.
+- Item lookup loads data from `GET /api/items`.
+- Prefix lookup loads data from `GET /api/items/prefix-effects`.
+- Prefix submission and admin review workflows are implemented.
 - Talent filters are deterministic and covered by focused frontend tests or
   extracted pure functions.
-- Empty, loading, error, and no-results states are implemented.
-- Item lookup does not show mock data.
+- Empty, loading, error, and no-results states are implemented for lookup
+  panels.
 - Sheet lookup only surfaces eligible character profiles and does not create
   sheet records yet.

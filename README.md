@@ -8,7 +8,10 @@ tool for team administration.
 
 ## Current Status
 
-Project skeleton and design phase.
+Implemented vertical slices currently cover authentication, character profile
+approval, talent master lookup/import, item master lookup/import, and prefix
+effect submission/review. Character sheet editing, inventory, sessions,
+auctions, and notification delivery remain future slices.
 
 See:
 
@@ -92,15 +95,9 @@ On Windows without `make`:
 .\test-reset.cmd
 ```
 
-## Talent CSV Dry Run
+## CSV Dry Runs
 
 Analyze `talent_table.csv` without writing to the database:
-
-```bash
-make talent-dry-run
-```
-
-Equivalent direct Gradle command:
 
 ```bash
 gradle -p backend talentCsvDryRun
@@ -110,21 +107,39 @@ The report is written to:
 
 - `backend/build/reports/talent-csv-dry-run.md`
 
+Analyze the `item-csv/` directory without writing to the database:
+
+```bash
+gradle -p backend itemCsvDryRun
+```
+
+The report is written to:
+
+- `backend/build/reports/item-csv-dry-run.md`
+
+The source CSV files are intentionally ignored by Git:
+
+- `talent_table.csv`
+- `item-csv/`
+
 Admins can also run the same flow through the web app:
 
 1. Sign in with an `ADMIN` account.
-2. Open `관리자 > 특기 임포트`.
+2. Open `관리자 > 특기 임포트` or `관리자 > 아이템 임포트`.
 3. Upload a CSV file and run `드라이런`.
 4. Run `임포트` only when the issue count is `0`.
 
-The backing API is:
+The backing APIs are:
 
 - `POST /api/admin/talent-imports/dry-run`
 - `POST /api/admin/talent-imports`
+- `POST /api/admin/item-imports/dry-run`
+- `POST /api/admin/item-imports`
 
-Both endpoints accept `multipart/form-data` with a `file` part. Import is
-idempotent: the same CSV should create rows on the first run and update the
-same rows on later runs.
+Talent import accepts `multipart/form-data` with a `file` part. Item import
+accepts `multipart/form-data` with repeated `files` parts. Imports are
+idempotent: the same source data should create rows on the first run and update
+the same rows on later runs.
 
 ## Database Strategy
 
@@ -174,10 +189,22 @@ Current authenticated endpoints:
 - `POST /api/characters/{characterId}/submit`
 - `POST /api/characters/{characterId}/approve`
 - `POST /api/characters/{characterId}/reject`
-- `POST /api/characters/{characterId}/archive`
+- `POST /api/characters/{characterId}/delete-request`
+- `POST /api/characters/{characterId}/restore-deletion`
 - `GET /api/talents`
 - `GET /api/talents/{talentId}`
 - `POST /api/talents`
 - `PUT /api/talents/{talentId}`
 - `POST /api/admin/talent-imports/dry-run`
 - `POST /api/admin/talent-imports`
+- `GET /api/items`
+- `GET /api/items/{itemId}`
+- `GET /api/items/prefix-effects`
+- `POST /api/admin/item-imports/dry-run`
+- `POST /api/admin/item-imports`
+- `POST /api/prefix-effect-submissions`
+- `GET /api/prefix-effect-submissions/mine`
+- `GET /api/admin/prefix-effects/submissions`
+- `POST /api/admin/prefix-effects/submissions/{submissionId}/approve`
+- `POST /api/admin/prefix-effects/submissions/{submissionId}/reject`
+- `POST /api/admin/prefix-effects`
