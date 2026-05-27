@@ -1,11 +1,11 @@
-COMPOSE_TEST = docker compose -p loho-cms-test -f docker-compose.test.yml
+COMPOSE_TEST = docker compose -p loho-trpg-console-test -f docker-compose.test.yml
 
 .PHONY: test-up test-down test-reset test-logs test-ps talent-dry-run
 
 test-up:
 	$(COMPOSE_TEST) down --remove-orphans
 	$(COMPOSE_TEST) up -d --build --wait
-	@echo "Loho CMS test stack is ready."
+	@echo "Loho TRPG Console test stack is ready."
 	@echo "Web through test Nginx: http://localhost:18088"
 	@echo "Backend direct:         http://localhost:18080"
 	@echo "Frontend direct:        http://localhost:15173"

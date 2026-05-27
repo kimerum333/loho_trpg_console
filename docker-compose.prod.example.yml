@@ -1,6 +1,6 @@
 services:
   backend:
-    image: loho-cms-backend:latest
+    image: loho-trpg-console-backend:latest
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
@@ -15,7 +15,7 @@ services:
       - image-data:/app/data/images
 
   frontend:
-    image: loho-cms-frontend:latest
+    image: loho-trpg-console-frontend:latest
     expose:
       - "80"
 

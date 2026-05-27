@@ -38,7 +38,7 @@ export function AuthPanel({
             <ShieldCheck size={24} />
           </div>
           <div>
-            <h1>Loho CMS</h1>
+            <h1>Loho TRPG Console</h1>
             <p>상시 플레이 팀 운영 콘솔</p>
           </div>
         </div>

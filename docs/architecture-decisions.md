@@ -100,7 +100,7 @@ Decision:
 Example:
 
 ```text
-com.lohocms
+com.loho.trpgconsole
   member
   auth
   item

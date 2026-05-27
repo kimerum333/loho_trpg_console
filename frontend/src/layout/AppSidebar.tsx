@@ -45,7 +45,7 @@ export function AppSidebar({
           <ShieldCheck size={22} />
         </div>
         <div>
-          <strong>Loho CMS</strong>
+          <strong>Loho TRPG Console</strong>
           <span>{member.role}</span>
         </div>
       </div>

@@ -1,6 +1,6 @@
 spring:
   application:
-    name: loho-cms-backend
+    name: loho-trpg-console-backend
   jpa:
     open-in-view: false
 

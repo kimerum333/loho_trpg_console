@@ -3,7 +3,7 @@
 The repository is a monorepo.
 
 ```text
-loho-cms/
+loho-trpg-console/
   backend/                 Spring Boot API
   frontend/                React TypeScript web app
   infra/
@@ -18,7 +18,7 @@ loho-cms/
 Backend code is organized by domain.
 
 ```text
-com.lohocms
+com.loho.trpgconsole
   auth
   member
   item

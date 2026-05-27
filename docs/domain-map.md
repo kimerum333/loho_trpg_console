@@ -133,7 +133,7 @@ Important workflows:
 - Session is completed or cancelled.
 - GM records results and rewards.
 
-### CMS Documents And Notices
+### Play-Group Documents And Notices
 
 Entities:
 

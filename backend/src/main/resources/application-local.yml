@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/loho_cms}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/loho_trpg_console}
     username: ${SPRING_DATASOURCE_USERNAME:loho}
     password: ${SPRING_DATASOURCE_PASSWORD:loho_local_password}
   jpa:

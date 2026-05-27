@@ -1,7 +1,7 @@
-# Loho CMS
+# Loho TRPG Console
 
-Loho CMS is a full-stack operations CMS for a persistent Log Horizon TRPG play
-group.
+Loho TRPG Console is a full-stack back-office and play-group management tool
+for a persistent Log Horizon TRPG play group.
 
 The project is being built as a Java developer portfolio and a real deployable
 tool for team administration.
@@ -128,7 +128,7 @@ same rows on later runs.
 
 ## Database Strategy
 
-Loho CMS uses PostgreSQL across local development, integration tests, and
+Loho TRPG Console uses PostgreSQL across local development, integration tests, and
 production. Tests that need a database should use Testcontainers PostgreSQL;
 plain unit tests should avoid database access.
 
@@ -141,7 +141,7 @@ The project keeps runtime profiles intentionally simple:
 
 Database separation is handled by the actual datasource URL, not by inventing a
 profile for every database. The test stack uses the `local` profile but points
-at an isolated PostgreSQL database named `loho_cms_test`.
+at an isolated PostgreSQL database named `loho_trpg_console_test`.
 
 Switching a profile does not remove rows that were already inserted into a
 database. Local/test/prod data must be separated by connecting to different

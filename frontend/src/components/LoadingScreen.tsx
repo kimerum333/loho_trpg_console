@@ -4,7 +4,7 @@ export function LoadingScreen() {
   return (
     <main className="loading-screen">
       <ShieldCheck size={28} />
-      <span>Loho CMS</span>
+      <span>Loho TRPG Console</span>
     </main>
   );
 }

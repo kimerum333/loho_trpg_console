@@ -1,8 +1,9 @@
-# Loho CMS Product Vision
+# Loho TRPG Console Product Vision
 
 ## Purpose
 
-Loho CMS is an operations CMS for a persistent Log Horizon TRPG play group.
+Loho TRPG Console is a back-office and play-group management tool for a
+persistent Log Horizon TRPG play group.
 It helps administrators, GMs, and players handle recurring administrative work:
 character management, session scheduling, applications, rewards, item records,
 named item auctions, announcements, and notifications.
@@ -26,7 +27,7 @@ state changes, auditability, testing, and deployment.
 
 - Manages users, roles, system settings, master data, and permissions.
 - Reviews sensitive applications and resolves disputes.
-- Maintains item master data and CMS documents.
+- Maintains item master data and play-group documents.
 
 ### Game Master
 
