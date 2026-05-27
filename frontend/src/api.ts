@@ -9,6 +9,8 @@ import type {
   ItemImportResult,
   Masters,
   PrefixEffect,
+  PrefixEffectFormPayload,
+  PrefixEffectSubmission,
   Race,
   SaveCharacterProfileRequest,
   Subclass,
@@ -179,6 +181,46 @@ export const api = {
 
   prefixEffects(token: string) {
     return request<PrefixEffect[]>('/items/prefix-effects', { token });
+  },
+
+  submitPrefixEffect(token: string, body: PrefixEffectFormPayload) {
+    return request<PrefixEffectSubmission>('/prefix-effect-submissions', {
+      method: 'POST',
+      token,
+      body,
+    });
+  },
+
+  myPrefixSubmissions(token: string) {
+    return request<PrefixEffectSubmission[]>('/prefix-effect-submissions/mine', { token });
+  },
+
+  adminPrefixSubmissions(token: string) {
+    return request<PrefixEffectSubmission[]>('/admin/prefix-effects/submissions', { token });
+  },
+
+  approvePrefixSubmission(token: string, submissionId: string, body: PrefixEffectFormPayload) {
+    return request<PrefixEffectSubmission>(`/admin/prefix-effects/submissions/${submissionId}/approve`, {
+      method: 'POST',
+      token,
+      body,
+    });
+  },
+
+  rejectPrefixSubmission(token: string, submissionId: string, reason: string) {
+    return request<PrefixEffectSubmission>(`/admin/prefix-effects/submissions/${submissionId}/reject`, {
+      method: 'POST',
+      token,
+      body: { reason },
+    });
+  },
+
+  createPrefixEffect(token: string, body: PrefixEffectFormPayload) {
+    return request<PrefixEffect>('/admin/prefix-effects', {
+      method: 'POST',
+      token,
+      body,
+    });
   },
 
   async masters(token: string): Promise<Masters> {

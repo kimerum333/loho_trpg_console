@@ -36,6 +36,6 @@ public class ItemService {
 
     @Transactional(readOnly = true)
     public List<PrefixEffect> getActivePrefixEffects() {
-        return prefixEffectRepository.findByActiveTrueOrderByDisplayOrderAscNameAsc();
+        return prefixEffectRepository.findActiveDetailed();
     }
 }

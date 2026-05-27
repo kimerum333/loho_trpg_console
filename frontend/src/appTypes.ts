@@ -5,6 +5,8 @@ export type View =
   | 'talent-lookup'
   | 'item-lookup'
   | 'prefix-lookup'
+  | 'prefix-submit'
+  | 'prefix-review'
   | 'review'
   | 'talent-import'
   | 'item-import';

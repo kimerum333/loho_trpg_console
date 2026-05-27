@@ -323,10 +323,48 @@ export interface PrefixEffect {
   applicableItemNames: string[];
   uniquePossessionLimit: boolean;
   effect: string;
-  sourceFile: string;
-  sourceRecordNumber: number;
+  sourceFile: string | null;
+  sourceRecordNumber: number | null;
+  submittedByDisplayName: string | null;
+  approvedByDisplayName: string | null;
   displayOrder: number;
   active: boolean;
+}
+
+export type PrefixSubmissionStatus = 'SUBMITTED' | 'APPROVED' | 'REJECTED';
+
+export interface PrefixEffectFormPayload {
+  name: string;
+  magicGrade: number;
+  repeatable: boolean;
+  applicableRaw: string;
+  exclusiveRequirementRaw: string | null;
+  applicableItemNames: string[];
+  uniquePossessionLimit: boolean;
+  effect: string;
+}
+
+export interface PrefixEffectSubmission {
+  id: string;
+  submittedByMemberId: string;
+  submittedByDisplayName: string;
+  status: PrefixSubmissionStatus;
+  statusName: string;
+  name: string;
+  magicGrade: number;
+  repeatable: boolean;
+  applicableRaw: string;
+  exclusiveRequirementRaw: string | null;
+  applicableItemNames: string[];
+  uniquePossessionLimit: boolean;
+  effect: string;
+  reviewedByMemberId: string | null;
+  reviewedByDisplayName: string | null;
+  reviewedAt: string | null;
+  decisionNote: string | null;
+  resultingPrefixEffectId: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type ImageAssetStatus = 'ORPHAN' | 'CONNECTED';

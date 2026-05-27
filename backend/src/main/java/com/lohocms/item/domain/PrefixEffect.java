@@ -2,9 +2,14 @@ package com.lohocms.item.domain;
 
 import java.util.UUID;
 
+import com.lohocms.member.domain.Member;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -41,17 +46,25 @@ public class PrefixEffect {
     @Column(nullable = false, columnDefinition = "text")
     private String effect;
 
-    @Column(nullable = false, length = 255)
+    @Column(length = 255)
     private String sourceFile;
 
-    @Column(nullable = false)
-    private int sourceRecordNumber;
+    @Column
+    private Integer sourceRecordNumber;
 
     @Column(nullable = false)
     private int displayOrder;
 
     @Column(nullable = false)
     private boolean active;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "submitted_by_member_id")
+    private Member submittedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "approved_by_member_id")
+    private Member approvedBy;
 
     protected PrefixEffect() {
     }
@@ -71,7 +84,7 @@ public class PrefixEffect {
             boolean uniquePossessionLimit,
             String effect,
             String sourceFile,
-            int sourceRecordNumber,
+            Integer sourceRecordNumber,
             int displayOrder,
             boolean active
     ) {
@@ -105,7 +118,7 @@ public class PrefixEffect {
             boolean uniquePossessionLimit,
             String effect,
             String sourceFile,
-            int sourceRecordNumber,
+            Integer sourceRecordNumber,
             int displayOrder,
             boolean active
     ) {
@@ -126,6 +139,11 @@ public class PrefixEffect {
 
     public void deactivate() {
         this.active = false;
+    }
+
+    public void assignProvenance(Member submittedBy, Member approvedBy) {
+        this.submittedBy = submittedBy;
+        this.approvedBy = approvedBy;
     }
 
     public UUID getId() {
@@ -172,8 +190,16 @@ public class PrefixEffect {
         return sourceFile;
     }
 
-    public int getSourceRecordNumber() {
+    public Integer getSourceRecordNumber() {
         return sourceRecordNumber;
+    }
+
+    public Member getSubmittedBy() {
+        return submittedBy;
+    }
+
+    public Member getApprovedBy() {
+        return approvedBy;
     }
 
     public int getDisplayOrder() {

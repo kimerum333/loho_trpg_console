@@ -10,6 +10,8 @@ import { ReviewQueue } from './features/characters/ReviewQueue';
 import { ItemImportPanel } from './features/items/ItemImportPanel';
 import { ItemLookupPanel } from './features/items/ItemLookupPanel';
 import { PrefixEffectLookupPanel } from './features/items/PrefixEffectLookupPanel';
+import { PrefixEffectSubmitPanel } from './features/items/PrefixEffectSubmitPanel';
+import { PrefixEffectReviewPanel } from './features/items/PrefixEffectReviewPanel';
 import { SheetLookupPanel } from './features/sheets/SheetLookupPanel';
 import { TalentImportPanel } from './features/talents/TalentImportPanel';
 import { TalentLookupPanel } from './features/talents/TalentLookupPanel';
@@ -20,7 +22,7 @@ import {
   formToRequest,
   type CharacterFormState,
 } from './features/characters/characterFormModel';
-import { isStaff } from './features/members/memberRules';
+import { isAdmin, isStaff } from './features/members/memberRules';
 import { WorkspaceLayout } from './layout/WorkspaceLayout';
 import { errorText } from './utils/errors';
 
@@ -358,6 +360,24 @@ export default function App() {
 
       {view === 'prefix-lookup' && <PrefixEffectLookupPanel token={token} />}
 
+      {view === 'prefix-submit' && (
+        <PrefixEffectSubmitPanel
+          classGroups={masters?.classGroups ?? []}
+          races={masters?.races ?? []}
+          subclasses={masters?.subclasses ?? []}
+          token={token}
+        />
+      )}
+
+      {view === 'prefix-review' && isAdmin(member) && (
+        <PrefixEffectReviewPanel
+          classGroups={masters?.classGroups ?? []}
+          races={masters?.races ?? []}
+          subclasses={masters?.subclasses ?? []}
+          token={token}
+        />
+      )}
+
       {view === 'talent-import' && <TalentImportPanel token={token} />}
 
       {view === 'item-import' && <ItemImportPanel token={token} />}
@@ -383,6 +403,12 @@ function viewTitle(view: View, editingId: string | null) {
   }
   if (view === 'prefix-lookup') {
     return '프리픽스드 자료실';
+  }
+  if (view === 'prefix-submit') {
+    return '프리픽스드 신청';
+  }
+  if (view === 'prefix-review') {
+    return '프리픽스드 검토';
   }
   if (view === 'talent-import') {
     return '특기 임포트';

@@ -3,9 +3,11 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
+  ClipboardList,
   Database,
   LogOut,
   PackageSearch,
+  PlusCircle,
   ScrollText,
   ShieldCheck,
   Sparkles,
@@ -116,11 +118,25 @@ export function AppSidebar({
                 <Sparkles size={18} />
                 프리픽스드
               </button>
+              <button
+                className={view === 'prefix-submit' ? 'active' : ''}
+                type="button"
+                onClick={() => onViewChange('prefix-submit')}
+              >
+                <PlusCircle size={18} />
+                프리픽스드 신청
+              </button>
             </div>
           )}
         </div>
         {(isStaff(member) || isAdmin(member)) && (
-          <div className={`nav-section ${view === 'review' || view === 'talent-import' || view === 'item-import' ? 'active' : ''}`}>
+          <div
+            className={`nav-section ${
+              view === 'review' || view === 'prefix-review' || view === 'talent-import' || view === 'item-import'
+                ? 'active'
+                : ''
+            }`}
+          >
             <button
               aria-expanded={openSections.admin}
               className="nav-section-trigger"
@@ -140,6 +156,14 @@ export function AppSidebar({
                 </button>
                 {isAdmin(member) && (
                   <>
+                    <button
+                      className={view === 'prefix-review' ? 'active' : ''}
+                      type="button"
+                      onClick={() => onViewChange('prefix-review')}
+                    >
+                      <ClipboardList size={18} />
+                      프리픽스드 검토
+                    </button>
                     <button
                       className={view === 'talent-import' ? 'active' : ''}
                       type="button"
@@ -173,5 +197,11 @@ export function AppSidebar({
 }
 
 function isLibraryView(view: View) {
-  return view === 'sheet-lookup' || view === 'talent-lookup' || view === 'item-lookup' || view === 'prefix-lookup';
+  return (
+    view === 'sheet-lookup' ||
+    view === 'talent-lookup' ||
+    view === 'item-lookup' ||
+    view === 'prefix-lookup' ||
+    view === 'prefix-submit'
+  );
 }

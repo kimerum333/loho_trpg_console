@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.lohocms.item.domain.PrefixEffect;
+import com.lohocms.member.domain.Member;
 
 public record PrefixEffectResponse(
         UUID id,
@@ -18,7 +19,9 @@ public record PrefixEffectResponse(
         boolean uniquePossessionLimit,
         String effect,
         String sourceFile,
-        int sourceRecordNumber,
+        Integer sourceRecordNumber,
+        String submittedByDisplayName,
+        String approvedByDisplayName,
         int displayOrder,
         boolean active
 ) {
@@ -37,9 +40,15 @@ public record PrefixEffectResponse(
                 prefixEffect.getEffect(),
                 prefixEffect.getSourceFile(),
                 prefixEffect.getSourceRecordNumber(),
+                displayName(prefixEffect.getSubmittedBy()),
+                displayName(prefixEffect.getApprovedBy()),
                 prefixEffect.getDisplayOrder(),
                 prefixEffect.isActive()
         );
+    }
+
+    private static String displayName(Member member) {
+        return member == null ? null : member.getDisplayName();
     }
 
     private static List<String> parseNames(String names) {
